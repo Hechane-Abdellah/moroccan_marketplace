@@ -1,0 +1,413 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}اتصل بنا - السوق المغربي{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="contact-hero py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-5 fw-bold mb-3">اتصل بنا</h1>
+                <p class="lead mb-4">
+                    نحن هنا لمساعدتك. تواصل معنا لأي استفسار أو دعم فني.
+                </p>
+                <div class="contact-info">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="info-item">
+                                <i class="bi bi-telephone"></i>
+                                <div>
+                                    <h6>الهاتف</h6>
+                                    <p>+212 600-000000</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="info-item">
+                                <i class="bi bi-envelope"></i>
+                                <div>
+                                    <h6>البريد الإلكتروني</h6>
+                                    <p>info@moroccan-market.ma</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="info-item">
+                                <i class="bi bi-whatsapp"></i>
+                                <div>
+                                    <h6>واتساب</h6>
+                                    <p>+212 600-000000</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="info-item">
+                                <i class="bi bi-clock"></i>
+                                <div>
+                                    <h6>ساعات العمل</h6>
+                                    <p>24/7</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <img src="{% static 'images/contact.svg' %}" alt="اتصل بنا" class="img-fluid">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contact Form & Map -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-5">
+            <!-- Contact Form -->
+            <div class="col-lg-6">
+                <div class="contact-form-card p-4 p-lg-5">
+                    <h3 class="mb-4">أرسل رسالة</h3>
+                    
+                    {% if messages %}
+                    <div class="alert alert-success">
+                        {% for message in messages %}
+                        {{ message }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <form method="post" action="{% url 'core:contact' %}">
+                        {% csrf_token %}
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="name" class="form-label">الاسم الكامل *</label>
+                                    <input type="text" class="form-control" id="name" name="name" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="email" class="form-label">البريد الإلكتروني *</label>
+                                    <input type="email" class="form-control" id="email" name="email" required>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <label for="phone" class="form-label">رقم الهاتف</label>
+                                    <input type="tel" class="form-control" id="phone" name="phone">
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <label for="subject" class="form-label">الموضوع *</label>
+                                    <select class="form-select" id="subject" name="subject" required>
+                                        <option value="">اختر الموضوع</option>
+                                        <option value="support">دعم فني</option>
+                                        <option value="sales">مبيعات</option>
+                                        <option value="partnership">شراكة</option>
+                                        <option value="complaint">شكوى</option>
+                                        <option value="suggestion">اقتراح</option>
+                                        <option value="other">موضوع آخر</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <label for="message" class="form-label">الرسالة *</label>
+                                    <textarea class="form-control" id="message" name="message" rows="5" required></textarea>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="newsletter" name="newsletter">
+                                    <label class="form-check-label" for="newsletter">
+                                        أرغب في تلقي النشرة الإخبارية والعروض
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary btn-lg w-100">
+                                    <i class="bi bi-send me-2"></i>إرسال الرسالة
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Map & Info -->
+            <div class="col-lg-6">
+                <!-- Map -->
+                <div class="map-card mb-4">
+                    <div class="map-placeholder">
+                        <div class="map-overlay">
+                            <h5><i class="bi bi-geo-alt me-2"></i>موقعنا</h5>
+                            <p>فاس، المغرب</p>
+                        </div>
+                        <!-- In production, add Google Maps iframe here -->
+                        <div class="map-static" style="background: #e9ecef; height: 300px; border-radius: 10px;"></div>
+                    </div>
+                </div>
+                
+                <!-- FAQ -->
+                <div class="faq-section">
+                    <h4 class="mb-4">أسئلة شائعة</h4>
+                    
+                    <div class="accordion" id="faqAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                    كيف يمكنني إضافة منتج؟
+                                </button>
+                            </h2>
+                            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    سجل دخول إلى حسابك، ثم اضغط على "إعلان جديد" وأدخل تفاصيل منتجك.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                    هل الخدمة مجانية؟
+                                </button>
+                            </h2>
+                            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    نعم، إضافة المنتجات والبحث عنها مجاني تماماً.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                    كيف أتأكد من مصداقية البائع؟
+                                </button>
+                            </h2>
+                            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    ننصح بالتواصل المباشر مع البائع وطلب صور إضافية قبل الشراء.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Support Channels -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title mb-3">قنوات الدعم</h2>
+            <p class="text-muted">تواصل معنا عبر القنوات المتاحة</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="support-channel text-center p-4">
+                    <div class="channel-icon mb-3">
+                        <i class="bi bi-headset"></i>
+                    </div>
+                    <h5>الدعم الفني</h5>
+                    <p class="text-muted">للأسئلة الفنية والمشاكل التقنية</p>
+                    <a href="mailto:support@moroccan-market.ma" class="btn btn-outline-primary">
+                        support@moroccan-market.ma
+                    </a>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="support-channel text-center p-4">
+                    <div class="channel-icon mb-3">
+                        <i class="bi bi-briefcase"></i>
+                    </div>
+                    <h5>الشؤون التجارية</h5>
+                    <p class="text-muted">للشراكات والإعلانات التجارية</p>
+                    <a href="mailto:biz@moroccan-market.ma" class="btn btn-outline-primary">
+                        biz@moroccan-market.ma
+                    </a>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="support-channel text-center p-4">
+                    <div class="channel-icon mb-3">
+                        <i class="bi bi-chat-dots"></i>
+                    </div>
+                    <h5>الشكاوى والاقتراحات</h5>
+                    <p class="text-muted">لتلقي ملاحظاتكم واقتراحاتكم</p>
+                    <a href="mailto:feedback@moroccan-market.ma" class="btn btn-outline-primary">
+                        feedback@moroccan-market.ma
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Response Time -->
+<div class="response-time py-4" style="background: var(--primary); color: white;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h4 class="mb-2">نعد بالرد خلال 24 ساعة</h4>
+                <p class="mb-0">نحرص على الرد على جميع استفساراتكم في أسرع وقت ممكن</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="tel:+212600000000" class="btn btn-light">
+                    <i class="bi bi-telephone me-2"></i>اتصل الآن
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .contact-hero {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 0 0 30px 30px;
+    }
+    
+    .info-item {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+    }
+    
+    .info-item i {
+        font-size: 1.5rem;
+        color: var(--primary);
+        margin-left: 1rem;
+    }
+    
+    .info-item h6 {
+        margin-bottom: 0.25rem;
+        color: var(--primary);
+    }
+    
+    .info-item p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: #666;
+    }
+    
+    .contact-form-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: var(--dark);
+    }
+    
+    .form-control, .form-select {
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 0.75rem;
+        transition: all 0.3s;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.2rem rgba(44, 62, 80, 0.1);
+    }
+    
+    .map-placeholder {
+        position: relative;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    
+    .map-overlay {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: white;
+        padding: 1rem 1.5rem;
+        border-radius: 8px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+        z-index: 1;
+    }
+    
+    .support-channel {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        transition: transform 0.3s;
+    }
+    
+    .support-channel:hover {
+        transform: translateY(-5px);
+    }
+    
+    .channel-icon {
+        font-size: 2.5rem;
+        color: var(--primary);
+    }
+    
+    .response-time {
+        border-radius: 15px 15px 0 0;
+        margin-top: 3rem;
+    }
+    
+    .section-title {
+        font-weight: 700;
+        color: var(--primary);
+        position: relative;
+        display: inline-block;
+    }
+    
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        right: 0;
+        width: 50px;
+        height: 3px;
+        background: var(--secondary);
+    }
+    
+    @media (max-width: 768px) {
+        .contact-hero {
+            text-align: center;
+        }
+        
+        .info-item {
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .info-item i {
+            margin-left: 0;
+            margin-bottom: 0.5rem;
+        }
+        
+        .response-time {
+            text-align: center;
+        }
+        
+        .response-time .btn {
+            margin-top: 1rem;
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}

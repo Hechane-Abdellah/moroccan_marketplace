@@ -1,0 +1,607 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}بيع وشراء في المغرب - السوق المغربي{% endblock %}
+
+{% block body_class %}home-page{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="hero-title mb-3">بيع واشتري في مدينتك</h1>
+                <p class="hero-subtitle mb-4">
+                    اكتشف أفضل المنتجات والخدمات في المغرب. انضم إلى آلاف البائعين والمشترين المحليين.
+                </p>
+                <div class="hero-buttons d-flex flex-wrap gap-2">
+                    <a href="{% url 'core:search' %}" class="btn btn-primary btn-lg px-4">
+                        <i class="bi bi-search me-2"></i>تصفح المنتجات
+                    </a>
+                    {% if not user.is_authenticated %}
+                    <a href="{% url 'accounts:register' %}" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-person-plus me-2"></i>ابدأ البيع
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6 d-none d-lg-block">
+                <img src="{% static 'images/hero.jpg' %}" alt="Mobile Shopping" class="img-fluid">
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, var(--primary) 0%, #3498db 100%);
+        color: white;
+        padding: 3rem 0;
+        margin-top: -1rem;
+        border-radius: 0 0 30px 30px;
+    }
+    
+    .hero-title {
+        font-size: 2.2rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+    
+    @media (max-width: 768px) {
+        .hero-section {
+            padding: 2rem 0;
+            border-radius: 0 0 20px 20px;
+        }
+        
+        .hero-title {
+            font-size: 1.8rem;
+        }
+        
+        .hero-subtitle {
+            font-size: 1rem;
+        }
+        
+        .hero-buttons .btn {
+            width: 100%;
+            margin-bottom: 0.5rem;
+        }
+    }
+</style>
+
+<!-- Quick Search -->
+<div class="container mt-4">
+    <div class="quick-search">
+        <form method="GET" action="{% url 'core:search' %}" class="search-form">
+            <div class="input-group">
+                <input type="text" class="form-control" name="q" placeholder="ماذا تبحث عن؟">
+                <select class="form-select" name="city" style="max-width: 120px;">
+                    <option value="">المدينة</option>
+                    {% for city in cities|slice:":5" %}
+                    <option value="{{ city.id }}">{{ city.name_ar }}</option>
+                    {% endfor %}
+                </select>
+                <button class="btn btn-primary" type="submit">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Quick Categories -->
+<section class="py-4">
+    <div class="container">
+        <h5 class="section-title mb-3">
+            <i class="bi bi-grid me-2"></i>تصفح حسب الفئة
+        </h5>
+        
+        <div class="row g-2">
+            {% for category in categories|slice:":8" %}
+            <div class="col-3">
+                <a href="{% url 'core:category_detail' category.id %}" class="quick-category-card">
+                    <div class="category-icon">
+                        <i class="bi bi-{{ category.icon|default:'tag' }}"></i>
+                    </div>
+                    <span class="category-name">{{ category.name_ar|truncatechars:10 }}</span>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-3">
+            <a href="#" class="btn btn-outline-primary btn-sm open-categories">
+                <i class="bi bi-grid-3x3-gap me-1"></i>عرض جميع الفئات
+            </a>
+        </div>
+    </div>
+</section>
+
+<style>
+    .quick-category-card {
+        display: block;
+        text-align: center;
+        padding: 1rem 0.5rem;
+        background: white;
+        border-radius: var(--radius);
+        text-decoration: none;
+        color: var(--dark);
+        box-shadow: var(--shadow);
+        transition: all 0.2s;
+    }
+    
+    .quick-category-card:active {
+        transform: scale(0.95);
+    }
+    
+    .category-icon {
+        font-size: 1.5rem;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+    }
+    
+    .category-name {
+        font-size: 0.8rem;
+        display: block;
+    }
+    
+    .section-title {
+        font-weight: 700;
+        color: var(--dark);
+        font-size: 1.2rem;
+    }
+</style>
+
+<!-- Latest Products -->
+<section class="py-4">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="section-title mb-0">
+                <i class="bi bi-clock me-2"></i>أحدث الإعلانات
+            </h5>
+            <a href="{% url 'core:search' %}" class="btn btn-link p-0">
+                عرض الكل <i class="bi bi-arrow-left"></i>
+            </a>
+        </div>
+        
+        {% if latest_products %}
+        <div class="products-grid">
+            {% for product in latest_products %}
+            <div class="product-item">
+                <a href="{% url 'products:detail' product.id %}" class="product-link">
+                    <div class="product-image-container">
+                            {% if product.main_image %}
+                            <img src="{{ product.main_image.url }}" 
+                                 id="mainProductImage" 
+                                 class="img-fluid rounded" 
+                                 alt="{{ product.title }}"
+                                 loading="lazy">
+                            {% else %}
+                            <div class="no-image-placeholder">
+                                <i class="bi bi-image"></i>
+                                <p>لا توجد صورة</p>
+                            </div>
+                            {% endif %}
+                        {% if product.status == 'sold' %}
+                        <span class="product-badge sold">تم البيع</span>
+                        {% endif %}
+                        <span class="product-location">
+                            <i class="bi bi-geo-alt"></i> {{ product.city.name_ar }}
+                        </span>
+                    </div>
+                    
+                    <div class="product-info">
+                        <h6 class="product-title">{{ product.title|truncatechars:40 }}</h6>
+                        <div class="product-price">{{ product.get_price_display }}</div>
+                        <div class="product-meta">
+                            <small class="text-muted">
+                                <i class="bi bi-clock"></i> {{ product.created_at|timesince }}
+                            </small>
+                            <small class="text-muted">
+                                <i class="bi bi-eye"></i> {{ product.views }}
+                            </small>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+            <p class="text-muted mt-2">لا توجد منتجات حالياً</p>
+            {% if not user.is_authenticated %}
+            <a href="{% url 'accounts:register' %}" class="btn btn-primary mt-2">
+                كن أول من يعرض منتجاً
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<style>
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+    
+    .product-item {
+        background: white;
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+    }
+    
+    .product-link {
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+    
+    .product-image-container {
+        position: relative;
+        height: 160px;
+        overflow: hidden;
+    }
+    
+    .product-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s;
+    }
+    
+    .product-link:active .product-image {
+        transform: scale(1.05);
+    }
+    
+    .product-badge {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: var(--secondary);
+        color: white;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+    
+    .product-badge.sold {
+        background: #dc3545;
+    }
+    
+    .product-location {
+        position: absolute;
+        bottom: 8px;
+        right: 8px;
+        background: rgba(0,0,0,0.6);
+        color: white;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.7rem;
+    }
+    
+    .product-info {
+        padding: 1rem;
+    }
+    
+    .product-title {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        line-height: 1.3;
+        height: 2.6em;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+    
+    .product-price {
+        color: var(--secondary);
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .product-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+    }
+    
+    @media (min-width: 768px) {
+        .products-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        
+        .product-image-container {
+            height: 180px;
+        }
+    }
+    
+    @media (min-width: 992px) {
+        .products-grid {
+            grid-template-columns: repeat(4, 1fr);
+        }
+        
+        .product-image-container {
+            height: 200px;
+        }
+    }
+</style>
+
+<!-- Cities Section -->
+<section class="py-4" style="background: #f8f9fa;">
+    <div class="container">
+        <h5 class="section-title mb-3">
+            <i class="bi bi-geo-alt me-2"></i>استكشف المدن
+        </h5>
+        
+        <div class="cities-grid">
+            {% for city in cities|slice:":6" %}
+            <a href="{% url 'core:city_detail' city.id %}" class="city-card">
+                <div class="city-icon">
+                    <i class="bi bi-geo-alt-fill"></i>
+                </div>
+                <span class="city-name">{{ city.name_ar }}</span>
+            </a>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-3">
+            <a href="{% url 'core:search' %}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-globe me-1"></i>عرض جميع المدن
+            </a>
+        </div>
+    </div>
+</section>
+
+<style>
+    .cities-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+    }
+    
+    .city-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 1.5rem 1rem;
+        background: white;
+        border-radius: var(--radius);
+        text-decoration: none;
+        color: var(--dark);
+        box-shadow: var(--shadow);
+        transition: all 0.2s;
+    }
+    
+    .city-card:active {
+        transform: scale(0.95);
+    }
+    
+    .city-icon {
+        font-size: 2rem;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+    }
+    
+    .city-name {
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+</style>
+
+<!-- How It Works -->
+<section class="py-5">
+    <div class="container">
+        <h5 class="section-title text-center mb-4">كيف تبدأ البيع؟</h5>
+        
+        <div class="row text-center">
+            <div class="col-md-4 mb-4">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-icon mb-3">
+                        <i class="bi bi-person-plus"></i>
+                    </div>
+                    <h6>أنشئ حساباً</h6>
+                    <p class="text-muted small">سجل في دقائق معدودة</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-icon mb-3">
+                        <i class="bi bi-camera"></i>
+                    </div>
+                    <h6>أضف منتجك</h6>
+                    <p class="text-muted small">انشر إعلانك مع الصور</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-icon mb-3">
+                        <i class="bi bi-chat-dots"></i>
+                    </div>
+                    <h6>تواصل وبيع</h6>
+                    <p class="text-muted small">رد على رسائل المشترين</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<!-- Stats Banner -->
+<div class="stats-banner py-4" style="background: var(--primary); color: white;">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-6 col-md-3 mb-3">
+                <div class="stat">
+                    <div class="stat-number">{{ total_products|default:"0" }}</div>
+                    <div class="stat-label">منتج نشط</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3 mb-3">
+                <div class="stat">
+                    <div class="stat-number">{{ total_users|default:"0" }}</div>
+                    <div class="stat-label">مستخدم</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3 mb-3">
+                <div class="stat">
+                    <div class="stat-number">{{ cities.count|default:"0" }}</div>
+                    <div class="stat-label">مدينة</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3 mb-3">
+                <div class="stat">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">متاح دائماً</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stat-number {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+</style>
+
+<!-- CTA Section -->
+<section class="py-5 text-center">
+    <div class="container">
+        <h5 class="mb-3">جاهز لبيع منتجاتك؟</h5>
+        <p class="text-muted mb-4">انضم إلى آلاف البائعين الناجحين على منصتنا</p>
+        {% if user.is_authenticated %}
+        <a href="{% url 'products:create' %}" class="btn btn-primary btn-lg">
+            <i class="bi bi-plus-circle me-2"></i>أضف إعلاناً جديداً
+        </a>
+        {% else %}
+        <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">
+            <i class="bi bi-person-plus me-2"></i>سجل مجاناً
+        </a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>    
+    // Add to favorites
+    document.querySelectorAll('.favorite-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const productId = this.dataset.productId;
+            const icon = this.querySelector('i');
+            
+            // Toggle favorite state
+            if (icon.classList.contains('bi-heart')) {
+                icon.classList.remove('bi-heart');
+                icon.classList.add('bi-heart-fill', 'text-danger');
+                this.classList.add('active');
+            } else {
+                icon.classList.remove('bi-heart-fill', 'text-danger');
+                icon.classList.add('bi-heart');
+                this.classList.remove('active');
+            }
+            
+            // Send AJAX request to save favorite
+            fetch(`/products/${productId}/favorite/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                }
+            });
+        });
+    });
+    
+    // Quick view modal
+    document.querySelectorAll('.quick-view').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const productId = this.dataset.productId;
+            
+            // Load product data and show modal
+            fetch(`/products/${productId}/quick-view/`)
+                .then(response => response.text())
+                .then(html => {
+                    const modal = new bootstrap.Modal(document.getElementById('quickViewModal'));
+                    document.getElementById('quickViewContent').innerHTML = html;
+                    modal.show();
+                });
+        });
+    });
+    
+    // Pull to refresh
+    let startY = 0;
+    let currentY = 0;
+    
+    document.addEventListener('touchstart', e => {
+        if (window.scrollY === 0) {
+            startY = e.touches[0].clientY;
+        }
+    }, { passive: true });
+    
+    document.addEventListener('touchmove', e => {
+        if (window.scrollY === 0 && startY > 0) {
+            currentY = e.touches[0].clientY;
+            const diff = currentY - startY;
+            
+            if (diff > 50) {
+                // Pull to refresh triggered
+                location.reload();
+            }
+        }
+    }, { passive: true });
+    
+    // Share product
+    if (navigator.share) {
+        document.querySelectorAll('.share-btn').forEach(btn => {
+            btn.style.display = 'block';
+            
+            btn.addEventListener('click', async function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                const product = this.closest('.product-item');
+                const title = product.querySelector('.product-title').textContent;
+                const url = window.location.origin + this.href;
+                
+                try {
+                    await navigator.share({
+                        title: title,
+                        text: 'شاهد هذا المنتج على السوق المغربي',
+                        url: url
+                    });
+                } catch (err) {
+                    console.log('Error sharing:', err);
+                }
+            });
+        });
+    }
+</script>
+{% endblock %}

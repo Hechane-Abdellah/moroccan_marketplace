@@ -1,0 +1,979 @@
+<!-- templates/accounts/public_profile.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ملف {{ user.username }} - السوق المغربي{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header avec informations principales -->
+    <div class="row mb-5">
+        <div class="col-md-12">
+            <div class="profile-header card">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <!-- Avatar -->
+                        <div class="col-md-3 text-center">
+                            <div class="profile-avatar mb-3">
+                                {% if profile.profile_picture %}
+                                <img src="{{ profile.profile_picture.url }}" 
+                                     class="rounded-circle img-thumbnail border-primary" 
+                                     alt="{{ user.username }}"
+                                     width="150" height="150">
+                                {% else %}
+                                <div class="avatar-placeholder rounded-circle">
+                                    <i class="bi bi-person display-4"></i>
+                                </div>
+                                {% endif %}
+                                
+                                <!-- Type de compte -->
+                                {% if profile.is_business %}
+                                <span class="badge bg-success mt-2">
+                                    <i class="bi bi-shop"></i> حساب متجر
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Informations principales -->
+                        <div class="col-md-6">
+                            <h1 class="profile-username">{{ user.username }}</h1>
+                            
+                            <!-- Nom complet -->
+                            {% if user.first_name or user.last_name %}
+                            <p class="profile-fullname h5">
+                                {{ user.first_name }} {{ user.last_name }}
+                            </p>
+                            {% endif %}
+                            
+                            <!-- Bio -->
+                            {% if profile.bio %}
+                            <div class="profile-bio mt-3">
+                                <p class="text-muted">{{ profile.bio|linebreaks }}</p>
+                            </div>
+                            {% endif %}
+                            
+                            <!-- Ville et adresse -->
+                            <div class="profile-location mt-3">
+                                {% if profile.city and profile.show_location %}
+                                <p class="mb-1">
+                                    <i class="bi bi-geo-alt text-primary"></i> 
+                                    <strong>المدينة:</strong> {{ profile.city.name_ar }}
+                                </p>
+                                {% endif %}
+                                
+                                {% if profile.address and profile.show_location and is_owner %}
+                                <p class="mb-0">
+                                    <i class="bi bi-house text-primary"></i> 
+                                    <strong>العنوان:</strong> {{ profile.address }}
+                                </p>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Membre depuis -->
+                            <p class="text-muted mt-3">
+                                <i class="bi bi-calendar-check"></i> 
+                                عضو منذ {{ user.date_joined|date:"d/m/Y" }}
+                            </p>
+                        </div>
+                        
+                        <!-- Statistiques -->
+                        <div class="col-md-3">
+                            <div class="stats-box p-3 rounded">
+                                <div class="stat-item text-center mb-3">
+                                    <h3 class="text-primary mb-0">{{ total_products }}</h3>
+                                    <small class="text-muted">إجمالي المنتجات</small>
+                                </div>
+                                
+                                <div class="stat-item text-center mb-3">
+                                    <h3 class="text-success mb-0">{{ active_products }}</h3>
+                                    <small class="text-muted">منتجات نشطة</small>
+                                </div>
+                                
+                                <div class="stat-item text-center">
+                                    <h3 class="text-info mb-0">{{ total_views }}</h3>
+                                    <small class="text-muted">إجمالي المشاهدات</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Contenu principal -->
+    <div class="row">
+        <!-- Sidebar avec informations de contact -->
+        <div class="col-lg-4 mb-4">
+            <!-- Informations de contact -->
+            {% if show_contact_info %}
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-telephone me-2"></i>معلومات الاتصال
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if profile.show_phone %}
+                    <div class="contact-item mb-3">
+                        <i class="bi bi-phone text-primary me-2"></i>
+                        <strong>الهاتف:</strong> 
+                        <span dir="ltr">{{ user.phone_number }}</span>
+                        {% if is_authenticated and not is_owner %}
+                        <button class="btn btn-sm btn-outline-primary ms-2 copy-phone" 
+                                data-phone="{{ user.phone_number }}">
+                            نسخ
+                        </button>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    
+                    {% if profile.show_email %}
+                    <div class="contact-item mb-3">
+                        <i class="bi bi-envelope text-primary me-2"></i>
+                        <strong>البريد الإلكتروني:</strong> 
+                        <span dir="ltr">{{ user.email }}</span>
+                    </div>
+                    {% endif %}
+                    
+                    {% if whatsapp_number %}
+                    <div class="contact-item mb-3">
+                        <i class="bi bi-whatsapp text-success me-2"></i>
+                        <strong>واتساب:</strong> 
+                        <span dir="ltr">{{ whatsapp_number }}</span>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Membre depuis -->
+                    <div class="contact-item">
+                        <i class="bi bi-calendar text-primary me-2"></i>
+                        <strong>عضو منذ:</strong> 
+                        {{ user.date_joined|date:"d/m/Y" }}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Actions de contact -->
+            {% if not is_owner %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-chat me-2"></i>التواصل مع البائع
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Bouton WhatsApp -->
+                    {% if whatsapp_available %}
+                    <a href="{{ whatsapp_link }}" 
+                       target="_blank" 
+                       class="btn btn-success w-100 mb-2 whatsapp-btn">
+                        <i class="bi bi-whatsapp me-2"></i>
+                        {{ whatsapp_button_text }}
+                    </a>
+                    {% else %}
+                    <button class="btn btn-secondary w-100 mb-2" disabled>
+                        <i class="bi bi-whatsapp me-2"></i>
+                        {{ whatsapp_button_text }}
+                    </button>
+                    {% endif %}
+                    
+                    <!-- Bouton de contact standard -->
+                    {% if is_authenticated %}
+                    <button class="btn btn-primary w-100 mb-2" 
+                            data-bs-toggle="modal" 
+                            data-bs-target="#contactModal">
+                        <i class="bi bi-envelope me-2"></i>
+                        إرسال رسالة
+                    </button>
+                    {% else %}
+                    <a href="{% url 'accounts:login' %}?next={{ request.path }}" 
+                       class="btn btn-primary w-100 mb-2">
+                        <i class="bi bi-person me-2"></i>
+                        تسجيل الدخول للتواصل
+                    </a>
+                    {% endif %}
+                    
+                    <!-- Bouton pour signaler -->
+                    {% if is_authenticated %}
+                    <button class="btn btn-outline-danger w-100" 
+                            data-bs-toggle="modal" 
+                            data-bs-target="#reportModal">
+                        <i class="bi bi-flag me-2"></i>
+                        الإبلاغ عن المستخدم
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Produits par catégorie -->
+            {% if products_by_category %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-tags me-2"></i>التصنيفات
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        {% for cat in products_by_category %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>{{ cat.category__name_ar }}</span>
+                            <span class="badge bg-primary rounded-pill">{{ cat.count }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Statistiques supplémentaires -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-bar-chart me-2"></i>إحصائيات
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="stat-circle bg-primary text-white rounded-circle mx-auto" 
+                                 style="width: 60px; height: 60px; line-height: 60px;">
+                                {{ total_products }}
+                            </div>
+                            <small class="text-muted d-block mt-1">المنتجات</small>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="stat-circle bg-success text-white rounded-circle mx-auto" 
+                                 style="width: 60px; height: 60px; line-height: 60px;">
+                                {{ active_products }}
+                            </div>
+                            <small class="text-muted d-block mt-1">نشطة</small>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-circle bg-info text-white rounded-circle mx-auto" 
+                                 style="width: 60px; height: 60px; line-height: 60px;">
+                                {{ sold_products }}
+                            </div>
+                            <small class="text-muted d-block mt-1">تم البيع</small>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-circle bg-warning text-white rounded-circle mx-auto" 
+                                 style="width: 60px; height: 60px; line-height: 60px;">
+                                {{ total_views }}
+                            </div>
+                            <small class="text-muted d-block mt-1">المشاهدات</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Section principale : Produits -->
+        <div class="col-lg-8">
+            <!-- Produits récents -->
+            {% if recent_products %}
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock-history me-2"></i>أحدث المنتجات
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for product in recent_products %}
+                        <div class="col-md-6 mb-3">
+                            <div class="recent-product d-flex align-items-center">
+                                {% if product.main_image %}
+                                <img src="{{ product.main_image.url }}" 
+                                     class="rounded me-3" 
+                                     alt="{{ product.title }}"
+                                     width="80" height="80" 
+                                     style="object-fit: cover;">
+                                {% else %}
+                                <div class="no-image-small me-3">
+                                    <i class="bi bi-image"></i>
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <h6 class="mb-1">
+                                        <a href="{% url 'products:detail' product.id %}" 
+                                           class="text-dark">
+                                            {{ product.title|truncatechars:40 }}
+                                        </a>
+                                    </h6>
+                                    <p class="text-primary mb-1">{{ product.price }} درهم</p>
+                                    <small class="text-muted">
+                                        {{ product.created_at|date:"d/m/Y" }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Tous les produits -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-box me-2"></i>منتجات {{ user.username }}
+                    </h5>
+                    <span class="badge bg-primary">
+                        {{ total_products }} منتج
+                    </span>
+                </div>
+                
+                <div class="card-body">
+                    {% if products %}
+                    <!-- Barre de recherche/filtre pour les produits -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="productSearch" 
+                                   placeholder="البحث في المنتجات...">
+                        </div>
+                        <div class="col-md-6">
+                            <select class="form-select" id="productCategoryFilter">
+                                <option value="">جميع التصنيفات</option>
+                                {% for cat in products_by_category %}
+                                <option value="{{ cat.category__id }}">
+                                    {{ cat.category__name_ar }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Grille de produits -->
+                    <div class="row" id="productsGrid">
+                        {% for product in page_obj %}
+                        <div class="col-md-6 col-lg-4 mb-4 product-item" 
+                             data-category="{{ product.category.id|default:'' }}"
+                             data-title="{{ product.title|lower }}">
+                            <div class="product-card h-100">
+                                <div class="product-image-container position-relative">
+                                    <a href="{% url 'products:detail' product.id %}">
+                                        {% if product.main_image %}
+                                        <img src="{{ product.main_image.url }}" 
+                                             class="product-image rounded-top" 
+                                             alt="{{ product.title }}"
+                                             style="height: 200px; width: 100%; object-fit: cover;">
+                                        {% else %}
+                                        <div class="no-image-placeholder rounded-top">
+                                            <i class="bi bi-image display-4"></i>
+                                        </div>
+                                        {% endif %}
+                                        
+                                        <!-- Badge de statut -->
+                                        <span class="product-status badge 
+                                            {% if product.status == 'sold' %}bg-danger
+                                            {% elif product.status == 'active' %}bg-success
+                                            {% else %}bg-secondary{% endif %}
+                                            position-absolute top-0 end-0 m-2">
+                                            {{ product.get_status_display }}
+                                        </span>
+                                        
+                                        <!-- Compteur de vues -->
+                                        <span class="product-views badge bg-dark position-absolute top-0 start-0 m-2">
+                                            <i class="bi bi-eye"></i> {{ product.views }}
+                                        </span>
+                                    </a>
+                                </div>
+                                
+                                <div class="product-body p-3">
+                                    <h6 class="product-title mb-2">
+                                        <a href="{% url 'products:detail' product.id %}" 
+                                           class="text-dark text-decoration-none">
+                                            {{ product.title|truncatechars:50 }}
+                                        </a>
+                                    </h6>
+                                    
+                                    <p class="product-price text-primary mb-2 fw-bold">
+                                        {{ product.price }} درهم
+                                    </p>
+                                    
+                                    <div class="product-meta d-flex justify-content-between">
+                                        <small class="text-muted">
+                                            <i class="bi bi-tag"></i> 
+                                            {{ product.category.name_ar|default:"بدون تصنيف" }}
+                                        </small>
+                                        <small class="text-muted">
+                                            <i class="bi bi-calendar"></i>
+                                            {{ product.created_at|date:"d/m/Y" }}
+                                        </small>
+                                    </div>
+                                    
+                                    <!-- Bouton WhatsApp direct pour ce produit -->
+                                    {% if whatsapp_available %}
+                                    <div class="mt-3">
+                                        <a href="{{ whatsapp_link }}?text={{ product.title|urlencode }}" 
+                                           target="_blank" 
+                                           class="btn btn-outline-success btn-sm w-100">
+                                            <i class="bi bi-whatsapp me-1"></i>
+                                            استفسر عن هذا المنتج
+                                        </a>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Pagination -->
+                    {% if page_obj.has_other_pages %}
+                    <nav aria-label="Page navigation" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">السابق</a>
+                            </li>
+                            {% endif %}
+                            
+                            {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                            </li>
+                            {% endif %}
+                            {% endfor %}
+                            
+                            {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">التالي</a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                    
+                    {% else %}
+                    <!-- Aucun produit -->
+                    <div class="text-center py-5">
+                        <i class="bi bi-box display-1 text-muted"></i>
+                        <h4 class="mt-3">لا توجد منتجات لعرضها</h4>
+                        <p class="text-muted">لم يقم {{ user.username }} بإضافة أي منتجات بعد</p>
+                        
+                        {% if is_owner %}
+                        <a href="{% url 'products:create' %}" class="btn btn-primary mt-3">
+                            <i class="bi bi-plus-circle me-2"></i>إضافة أول منتج
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour contacter le vendeur -->
+{% if not is_owner and is_authenticated %}
+<div class="modal fade" id="contactModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-whatsapp text-success me-2"></i>
+                    مراسلة {{ user.username }} عبر واتساب
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="whatsappForm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="messageText" class="form-label">رسالتك</label>
+                        <textarea class="form-control" 
+                                  id="messageText" 
+                                  name="message" 
+                                  rows="4"
+                                  placeholder="اكتب رسالتك هنا..."></textarea>
+                        <div class="form-text">
+                            سيتم فتح واتساب مع {{ user.username }} وإرسال هذه الرسالة
+                        </div>
+                    </div>
+                    
+                    <!-- Messages prédéfinis -->
+                    <div class="mb-3">
+                        <label class="form-label mb-2">رسائل سريعة:</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-outline-primary btn-sm quick-message" 
+                                    data-message="مرحبا، أنا مهتم بالتواصل معك بخصوص منتجاتك">
+                                مهتم بالتواصل
+                            </button>
+                            <button type="button" class="btn btn-outline-primary btn-sm quick-message" 
+                                    data-message="هل هذا المنتج متوفر؟">
+                                استفسار عن التوفر
+                            </button>
+                            <button type="button" class="btn btn-outline-primary btn-sm quick-message" 
+                                    data-message="هل يمكن التفاوض على السعر؟">
+                                تفاوض على السعر
+                            </button>
+                            <button type="button" class="btn btn-outline-primary btn-sm quick-message" 
+                                    data-message="أرغب في رؤية المزيد من الصور للمنتج">
+                                طلب صور إضافية
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Infos vendeur -->
+                    <div class="alert alert-info">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <div>
+                                <strong>معلومات الاتصال:</strong><br>
+                                {% if whatsapp_number %}
+                                <span dir="ltr">{{ whatsapp_number }}</span>
+                                {% else %}
+                                <span class="text-danger">واتساب غير متوفر</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-success" id="sendWhatsAppBtn" 
+                        {% if not whatsapp_available %}disabled{% endif %}>
+                    <i class="bi bi-whatsapp me-2"></i>
+                    فتح واتساب
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour signaler l'utilisateur -->
+<div class="modal fade" id="reportModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">الإبلاغ عن {{ user.username }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="reportForm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="reportReason" class="form-label">سبب الإبلاغ</label>
+                        <select class="form-select" id="reportReason" required>
+                            <option value="">اختر السبب</option>
+                            <option value="spam">محتوى غير مرغوب فيه أو إعلاني</option>
+                            <option value="fraud">احتيال أو خداع</option>
+                            <option value="inappropriate">محتوى غير لائق</option>
+                            <option value="harassment">تحرش أو إساءة</option>
+                            <option value="other">سبب آخر</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="reportDescription" class="form-label">التفاصيل</label>
+                        <textarea class="form-control" 
+                                  id="reportDescription" 
+                                  rows="4" 
+                                  required
+                                  placeholder="يرجى تقديم تفاصيل عن سبب الإبلاغ..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-danger" id="submitReportBtn">إرسال البلاغ</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<style>
+/* Styles pour le profil public */
+.profile-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 15px;
+}
+
+.profile-header .card-body {
+    color: white;
+}
+
+.profile-username {
+    font-weight: 800;
+    color: #333;
+}
+
+.profile-fullname {
+    color: #666;
+}
+
+.stats-box {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.avatar-placeholder {
+    width: 150px;
+    height: 150px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    border: 5px solid white;
+}
+
+/* Styles pour les cartes de produits */
+.product-card {
+    transition: all 0.3s ease;
+    border: 1px solid #e9ecef;
+    border-radius: 10px;
+    overflow: hidden;
+    height: 100%;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    border-color: #007bff;
+}
+
+.product-image-container {
+    overflow: hidden;
+}
+
+.product-image {
+    transition: transform 0.3s ease;
+}
+
+.product-card:hover .product-image {
+    transform: scale(1.05);
+}
+
+.no-image-placeholder {
+    height: 200px;
+    background: #f8f9fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #adb5bd;
+}
+
+.no-image-small {
+    width: 80px;
+    height: 80px;
+    background: #f8f9fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #adb5bd;
+    border-radius: 8px;
+}
+
+.recent-product {
+    padding: 10px;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+
+.recent-product:hover {
+    background: #f8f9fa;
+}
+
+/* Styles pour les badges */
+.product-status {
+    font-size: 0.75rem;
+}
+
+.product-views {
+    font-size: 0.75rem;
+}
+
+/* Styles pour la pagination */
+.pagination .page-link {
+    color: #495057;
+    border-color: #dee2e6;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+/* Styles pour les éléments de contact */
+.contact-item {
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.contact-item:last-child {
+    border-bottom: none;
+}
+
+/* Animation pour la recherche */
+.product-item {
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Bouton WhatsApp */
+.whatsapp-btn {
+    background-color: #25D366;
+    border-color: #25D366;
+    transition: all 0.3s;
+}
+
+.whatsapp-btn:hover {
+    background-color: #128C7E;
+    border-color: #128C7E;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(37, 211, 102, 0.3);
+}
+
+/* Statistiques cercles */
+.stat-circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .profile-username {
+        font-size: 1.5rem;
+    }
+    
+    .product-card {
+        margin-bottom: 1rem;
+    }
+    
+    .recent-product {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .recent-product img,
+    .recent-product .no-image-small {
+        margin: 0 auto 10px auto;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialiser les messages prédéfinis
+    const defaultMessage = "مرحبا {{ user.username }}،\n\nأنا مهتم بالتواصل معك بخصوص منتجاتك في منصة السوق المغربي.\n\n";
+    
+    // Message personnalisé si l'utilisateur est connecté
+    {% if is_authenticated and not is_owner %}
+    const userMessage = "مرحبا {{ user.username }}،\n\nأنا {{ request.user.get_full_name|default:request.user.username }} مهتم بالتواصل معك بخصوص منتجاتك في منصة السوق المغربي.\n\n";
+    {% else %}
+    const userMessage = defaultMessage;
+    {% endif %}
+    
+    // Initialiser le textarea avec le message par défaut
+    const messageTextarea = document.getElementById('messageText');
+    if (messageTextarea) {
+        messageTextarea.value = userMessage;
+    }
+    
+    // Gestion des messages rapides
+    document.querySelectorAll('.quick-message').forEach(button => {
+        button.addEventListener('click', function() {
+            if (messageTextarea) {
+                messageTextarea.value = this.dataset.message;
+            }
+        });
+    });
+    
+    // Gérer l'envoi WhatsApp
+    const sendWhatsAppBtn = document.getElementById('sendWhatsAppBtn');
+    if (sendWhatsAppBtn) {
+        sendWhatsAppBtn.addEventListener('click', function() {
+            const message = messageTextarea ? messageTextarea.value.trim() : '';
+            
+            {% if whatsapp_available %}
+            // Formater le message pour URL
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappNumber = '{{ whatsapp_number|default:"" }}'.replace(/\s+/g, '').replace('+', '');
+            
+            if (whatsappNumber) {
+                // Créer le lien WhatsApp
+                const whatsappLink = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+                
+                // Ouvrir WhatsApp dans un nouvel onglet
+                window.open(whatsappLink, '_blank');
+                
+                // Fermer le modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('contactModal'));
+                modal.hide();
+                
+                // Afficher une notification
+                showToast('تم فتح واتساب بنجاح', 'success');
+            } else {
+                showToast('رقم واتساب غير متوفر', 'error');
+            }
+            {% else %}
+            showToast('واتساب غير متوفر لهذا المستخدم', 'error');
+            {% endif %}
+        });
+    }
+    
+    // Gérer la soumission du signalement
+    const submitReportBtn = document.getElementById('submitReportBtn');
+    if (submitReportBtn) {
+        submitReportBtn.addEventListener('click', function() {
+            const reason = document.getElementById('reportReason').value;
+            const description = document.getElementById('reportDescription').value.trim();
+            
+            if (!reason || !description) {
+                showToast('يرجى ملء جميع الحقول', 'error');
+                return;
+            }
+            
+            // Ici, vous enverriez normalement la requête au serveur
+            // Pour l'instant, on simule le succès
+            showToast('تم الإبلاغ عن المستخدم بنجاح', 'success');
+            
+            // Fermer le modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('reportModal'));
+            modal.hide();
+        });
+    }
+    
+    // Copier le numéro de téléphone
+    document.querySelectorAll('.copy-phone').forEach(button => {
+        button.addEventListener('click', function() {
+            const phone = this.dataset.phone;
+            navigator.clipboard.writeText(phone).then(() => {
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="bi bi-check"></i> تم النسخ';
+                this.classList.remove('btn-outline-primary');
+                this.classList.add('btn-success');
+                
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                    this.classList.remove('btn-success');
+                    this.classList.add('btn-outline-primary');
+                }, 2000);
+            });
+        });
+    });
+    
+    // Recherche et filtrage des produits
+    const productSearch = document.getElementById('productSearch');
+    const categoryFilter = document.getElementById('productCategoryFilter');
+    const productItems = document.querySelectorAll('.product-item');
+    
+    if (productSearch) {
+        productSearch.addEventListener('input', filterProducts);
+    }
+    
+    if (categoryFilter) {
+        categoryFilter.addEventListener('change', filterProducts);
+    }
+    
+    function filterProducts() {
+        const searchTerm = productSearch ? productSearch.value.toLowerCase() : '';
+        const categoryValue = categoryFilter ? categoryFilter.value : '';
+        
+        productItems.forEach(item => {
+            const title = item.dataset.title || '';
+            const category = item.dataset.category || '';
+            
+            const matchesSearch = title.includes(searchTerm);
+            const matchesCategory = !categoryValue || category === categoryValue;
+            
+            if (matchesSearch && matchesCategory) {
+                item.style.display = 'block';
+                setTimeout(() => {
+                    item.style.opacity = '1';
+                }, 50);
+            } else {
+                item.style.opacity = '0';
+                setTimeout(() => {
+                    item.style.display = 'none';
+                }, 300);
+            }
+        });
+    }
+    
+    // Initialiser les tooltips Bootstrap
+    const tooltips = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+    tooltips.forEach(tooltip => {
+        new bootstrap.Tooltip(tooltip);
+    });
+    
+    // Fonction pour afficher les notifications
+    function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast-notification toast-${type}`;
+        toast.innerHTML = `
+            <div class="toast-content">
+                <i class="bi ${type === 'success' ? 'bi-check-circle' : type === 'error' ? 'bi-x-circle' : 'bi-info-circle'} me-2"></i>
+                <span>${message}</span>
+            </div>
+            <button type="button" class="btn-close btn-close-white" onclick="this.parentElement.remove()"></button>
+        `;
+        
+        toast.style.cssText = `
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: ${type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : '#007bff'};
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-width: 300px;
+            max-width: 500px;
+        `;
+        
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => toast.remove(), 300);
+        }, 5000);
+    }
+    
+    // Ajouter les animations au DOM
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(-100%); opacity: 0; }
+        }
+    `;
+    document.head.appendChild(style);
+});
+</script>
+{% endblock %}

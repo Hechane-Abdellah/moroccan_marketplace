@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}تسجيل الخروج - السوق المغربي{% endblock %}
+
+{% block content %}
+<div class="logout-container py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-5 col-md-8">
+                <!-- Logout Card -->
+                <div class="logout-card text-center">
+                    <!-- Icon -->
+                    <div class="logout-icon mb-4">
+                        <i class="bi bi-box-arrow-right"></i>
+                    </div>
+                    
+                    <!-- Title -->
+                    <h2 class="logout-title mb-3">تسجيل الخروج</h2>
+                    
+                    <!-- Message -->
+                    <p class="logout-message mb-4">
+                        هل أنت متأكد من رغبتك في تسجيل الخروج؟
+                    </p>
+                    
+                    <!-- Stats -->
+                    <div class="logout-stats mb-4">
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="stat">
+                                    <div class="stat-number">{{ user.products.count }}</div>
+                                    <div class="stat-label">إعلان نشط</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="stat">
+                                    <div class="stat-number">{% now "H:i" %}</div>
+                                    <div class="stat-label">مدة التواجد اليوم</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Buttons -->
+                    <div class="logout-actions">
+                        <form method="post" action="{% url 'accounts:logout' %}" class="mb-3">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger btn-lg w-100">
+                                <i class="bi bi-box-arrow-left me-2"></i> نعم، سجل خروجي
+                            </button>
+                        </form>
+                        
+                        <a href="{% url 'core:home' %}" class="btn btn-outline-secondary w-100">
+                            <i class="bi bi-x-circle me-2"></i> إلغاء والعودة
+                        </a>
+                    </div>
+                    
+                    <!-- Quick Links -->
+                    <div class="logout-links mt-4">
+                        <p class="text-muted small mb-2">بدائل سريعة:</p>
+                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                            <a href="{% url 'accounts:profile' %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-person me-1"></i>الملف الشخصي
+                            </a>
+                            <a href="{% url 'products:my_products' %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-box me-1"></i>إعلاناتي
+                            </a>
+                            <a href="{% url 'core:search' %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-search me-1"></i>تصفح المنتجات
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Session Info -->
+                <div class="session-info mt-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="bi bi-info-circle me-2"></i>معلومات الجلسة
+                            </h6>
+                            <ul class="list-unstyled mb-0">
+                                <li class="mb-2">
+                                    <i class="bi bi-person me-2"></i>
+                                    <strong>المستخدم:</strong> {{ user.username }}
+                                </li>
+                                <li class="mb-2">
+                                    <i class="bi bi-clock me-2"></i>
+                                    <strong>آخر نشاط:</strong> قبل قليل
+                                </li>
+                                <li>
+                                    <i class="bi bi-globe me-2"></i>
+                                    <strong>عنوان IP:</strong> {{ request.META.REMOTE_ADDR|slice:":12" }}...
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .logout-container {
+        min-height: calc(100vh - 200px);
+        display: flex;
+        align-items: center;
+    }
+    
+    .logout-card {
+        background: white;
+        padding: 3rem;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .logout-icon {
+        font-size: 4rem;
+        color: var(--secondary);
+    }
+    
+    .logout-title {
+        color: var(--primary);
+        font-weight: 700;
+    }
+    
+    .logout-message {
+        color: #666;
+        font-size: 1.1rem;
+        line-height: 1.6;
+    }
+    
+    .logout-stats .stat {
+        text-align: center;
+    }
+    
+    .logout-stats .stat-number {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 0.25rem;
+    }
+    
+    .logout-stats .stat-label {
+        font-size: 0.9rem;
+        color: #666;
+    }
+    
+    .logout-actions .btn {
+        padding: 0.75rem;
+        font-weight: 600;
+    }
+    
+    .logout-links .btn {
+        padding: 0.25rem 0.75rem;
+        font-size: 0.9rem;
+    }
+    
+    .session-info .card {
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+    }
+    
+    .session-info .card-title {
+        color: var(--primary);
+        font-weight: 600;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #f8f9fa;
+    }
+    
+    .session-info li {
+        padding: 0.25rem 0;
+        color: #666;
+    }
+    
+    .session-info li i {
+        color: var(--primary);
+        width: 20px;
+    }
+    
+    /* Animations */
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+    
+    .logout-icon {
+        animation: pulse 2s infinite;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .logout-card {
+            padding: 2rem;
+            margin: 0 1rem;
+        }
+        
+        .logout-icon {
+            font-size: 3rem;
+        }
+        
+        .logout-title {
+            font-size: 1.5rem;
+        }
+        
+        .logout-stats .col-6 {
+            margin-bottom: 1rem;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .logout-card {
+            padding: 1.5rem;
+        }
+        
+        .logout-links .btn {
+            width: 100%;
+            margin-bottom: 0.5rem;
+        }
+    }
+</style>
+
+<script>
+    // Auto redirect after 30 seconds
+    document.addEventListener('DOMContentLoaded', function() {
+        let timeLeft = 30;
+        const timerElement = document.createElement('div');
+        timerElement.className = 'logout-timer';
+        timerElement.innerHTML = `
+            <div class="progress mt-3">
+                <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                     role="progressbar" style="width: 100%"></div>
+            </div>
+            <p class="text-muted small mt-2">سيتم تسجيل خروجك تلقائياً خلال <span id="countdown">${timeLeft}</span> ثانية</p>
+        `;
+        
+        document.querySelector('.logout-actions').appendChild(timerElement);
+        
+        const countdown = setInterval(() => {
+            timeLeft--;
+            document.getElementById('countdown').textContent = timeLeft;
+            
+            if (timeLeft <= 0) {
+                clearInterval(countdown);
+                document.querySelector('form').submit();
+            }
+        }, 1000);
+        
+        // Cancel auto logout if user interacts
+        document.addEventListener('click', function() {
+            clearInterval(countdown);
+            timerElement.style.display = 'none';
+        });
+        
+        document.addEventListener('keydown', function() {
+            clearInterval(countdown);
+            timerElement.style.display = 'none';
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,489 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}نتائج البحث - السوق المغربي{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Search Header -->
+    <div class="search-header mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="h3 mb-2">نتائج البحث</h1>
+                {% if request.GET.q %}
+                <p class="text-muted mb-0">
+                    عرض {{ products|length }} نتيجة لـ "<strong>{{ request.GET.q }}</strong>"
+                </p>
+                {% endif %}
+            </div>
+            <div class="col-md-4 text-md-end">
+                <button class="btn btn-outline-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#filterSidebar">
+                    <i class="bi bi-filter me-1"></i> الفلاتر
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Filters Sidebar (Offcanvas for Mobile) -->
+        <div class="col-lg-3 d-none d-lg-block">
+            <div class="filter-sidebar">
+                <div class="filter-header mb-3">
+                    <h5 class="mb-0"><i class="bi bi-filter me-2"></i>تصفية النتائج</h5>
+                </div>
+                
+                <form method="get" action="{% url 'core:search' %}">
+                    <!-- Search Query -->
+                    <div class="filter-section mb-4">
+                        <label class="form-label fw-bold">البحث</label>
+                        <input type="text" class="form-control" name="q" value="{{ request.GET.q }}" placeholder="ابحث عن...">
+                    </div>
+                    
+                    <!-- Categories -->
+                    <div class="filter-section mb-4">
+                        <label class="form-label fw-bold">الفئة</label>
+                        <select class="form-select" name="category">
+                            <option value="">جميع الفئات</option>
+                            {% for category in categories %}
+                            <option value="{{ category.id }}" {% if request.GET.category == category.id|stringformat:"i" %}selected{% endif %}>
+                                {{ category.name_ar }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- Cities -->
+                    <div class="filter-section mb-4">
+                        <label class="form-label fw-bold">المدينة</label>
+                        <select class="form-select" name="city">
+                            <option value="">جميع المدن</option>
+                            {% for city in cities %}
+                            <option value="{{ city.id }}" {% if request.GET.city == city.id|stringformat:"i" %}selected{% endif %}>
+                                {{ city.name_ar }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- Price Range -->
+                    <div class="filter-section mb-4">
+                        <label class="form-label fw-bold">السعر (درهم)</label>
+                        <div class="row g-2">
+                            <div class="col">
+                                <input type="number" class="form-control" name="price_min" placeholder="من" value="{{ request.GET.price_min }}">
+                            </div>
+                            <div class="col">
+                                <input type="number" class="form-control" name="price_max" placeholder="إلى" value="{{ request.GET.price_max }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Status -->
+                    <div class="filter-section mb-4">
+                        <label class="form-label fw-bold">الحالة</label>
+                        <div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="status" id="statusAll" value="" {% if not request.GET.status %}checked{% endif %}>
+                                <label class="form-check-label" for="statusAll">الكل</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="status" id="statusActive" value="active" {% if request.GET.status == 'active' %}checked{% endif %}>
+                                <label class="form-check-label" for="statusActive">نشط</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="status" id="statusSold" value="sold" {% if request.GET.status == 'sold' %}checked{% endif %}>
+                                <label class="form-check-label" for="statusSold">تم البيع</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Sort -->
+                    <div class="filter-section mb-4">
+                        <label class="form-label fw-bold">الترتيب حسب</label>
+                        <select class="form-select" name="sort">
+                            <option value="-created_at" {% if request.GET.sort == '-created_at' %}selected{% endif %}>الأحدث أولاً</option>
+                            <option value="price" {% if request.GET.sort == 'price' %}selected{% endif %}>السعر: منخفض إلى مرتفع</option>
+                            <option value="-price" {% if request.GET.sort == '-price' %}selected{% endif %}>السعر: مرتفع إلى منخفض</option>
+                            <option value="-views" {% if request.GET.sort == '-views' %}selected{% endif %}>الأكثر مشاهدة</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Buttons -->
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search me-1"></i> تطبيق الفلاتر
+                        </button>
+                        <a href="{% url 'core:search' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-1"></i> إعادة تعيين
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Results -->
+        <div class="col-lg-9">
+            <!-- Active Filters -->
+            {% if request.GET.q or request.GET.category or request.GET.city or request.GET.price_min or request.GET.price_max %}
+            <div class="active-filters mb-4">
+                <div class="d-flex flex-wrap align-items-center">
+                    <span class="me-2">الفلاتر النشطة:</span>
+                    {% if request.GET.q %}
+                    <span class="badge bg-primary me-2 mb-2">
+                        بحث: {{ request.GET.q }}
+                        <a href="?{% for key,value in request.GET.items %}{% if key != 'q' %}{{ key }}={{ value }}{% if not forloop.last %}&{% endif %}{% endif %}{% endfor %}" class="text-white ms-1">
+                            <i class="bi bi-x"></i>
+                        </a>
+                    </span>
+                    {% endif %}
+                    {% if request.GET.category %}
+                    {% for category in categories %}
+                    {% if category.id|stringformat:"i" == request.GET.category %}
+                    <span class="badge bg-primary me-2 mb-2">
+                        {{ category.name_ar }}
+                        <a href="?{% for key,value in request.GET.items %}{% if key != 'category' %}{{ key }}={{ value }}{% if not forloop.last %}&{% endif %}{% endif %}{% endfor %}" class="text-white ms-1">
+                            <i class="bi bi-x"></i>
+                        </a>
+                    </span>
+                    {% endif %}
+                    {% endfor %}
+                    {% endif %}
+                    {% if request.GET.city %}
+                    {% for city in cities %}
+                    {% if city.id|stringformat:"i" == request.GET.city %}
+                    <span class="badge bg-primary me-2 mb-2">
+                        {{ city.name_ar }}
+                        <a href="?{% for key,value in request.GET.items %}{% if key != 'city' %}{{ key }}={{ value }}{% if not forloop.last %}&{% endif %}{% endif %}{% endfor %}" class="text-white ms-1">
+                            <i class="bi bi-x"></i>
+                        </a>
+                    </span>
+                    {% endif %}
+                    {% endfor %}
+                    {% endif %}
+                    {% if request.GET.price_min %}
+                    <span class="badge bg-primary me-2 mb-2">
+                        من {{ request.GET.price_min }} درهم
+                        <a href="?{% for key,value in request.GET.items %}{% if key != 'price_min' %}{{ key }}={{ value }}{% if not forloop.last %}&{% endif %}{% endif %}{% endfor %}" class="text-white ms-1">
+                            <i class="bi bi-x"></i>
+                        </a>
+                    </span>
+                    {% endif %}
+                    {% if request.GET.price_max %}
+                    <span class="badge bg-primary me-2 mb-2">
+                        إلى {{ request.GET.price_max }} درهم
+                        <a href="?{% for key,value in request.GET.items %}{% if key != 'price_max' %}{{ key }}={{ value }}{% if not forloop.last %}&{% endif %}{% endif %}{% endfor %}" class="text-white ms-1">
+                            <i class="bi bi-x"></i>
+                        </a>
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Results Grid -->
+            {% if products %}
+            <div class="results-grid">
+                <div class="row g-3">
+                    {% for product in products %}
+                    <div class="col-xl-3 col-lg-4 col-md-6">
+                        {% include 'products/partials/product_card.html' with product=product %}
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Pagination -->
+                {% if products.has_other_pages %}
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if products.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ products.previous_page_number }}{% for key,value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                        
+                        {% for i in products.paginator.page_range %}
+                        {% if products.number == i %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ i }}</span>
+                        </li>
+                        {% elif i > products.number|add:'-3' and i < products.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ i }}{% for key,value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ i }}</a>
+                        </li>
+                        {% endif %}
+                        {% endfor %}
+                        
+                        {% if products.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ products.next_page_number }}{% for key,value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+            {% else %}
+            <!-- No Results -->
+            <div class="no-results text-center py-5">
+                <i class="bi bi-search display-1 text-muted mb-4"></i>
+                <h4 class="mb-3">لم يتم العثور على نتائج</h4>
+                <p class="text-muted mb-4">
+                    {% if request.GET.q %}
+                    لا توجد منتجات تطابق بحثك "{{ request.GET.q }}"
+                    {% else %}
+                    لا توجد منتجات تطابق الفلاتر المختارة
+                    {% endif %}
+                </p>
+                <div class="suggestions">
+                    <h6 class="mb-3">اقتراحات:</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">تأكد من صحة كلمات البحث</li>
+                        <li class="mb-2">جرب كلمات بحث أخرى</li>
+                        <li class="mb-2">قم بتوسيع نطاق البحث</li>
+                        <li>استخدم فلاتر أقل</li>
+                    </ul>
+                </div>
+                <a href="{% url 'core:search' %}" class="btn btn-primary mt-3">
+                    <i class="bi bi-arrow-clockwise me-2"></i>إعادة تعيين البحث
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Mobile Filter Sidebar (Offcanvas) -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="filterSidebar" style="width: 300px;">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title">تصفية النتائج</h5>
+        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+        <form method="get" action="{% url 'core:search' %}">
+            <!-- Search -->
+            <div class="mb-3">
+                <label class="form-label">البحث</label>
+                <input type="text" class="form-control" name="q" value="{{ request.GET.q }}">
+            </div>
+            
+            <!-- Category -->
+            <div class="mb-3">
+                <label class="form-label">الفئة</label>
+                <select class="form-select" name="category">
+                    <option value="">جميع الفئات</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}" {% if request.GET.category == category.id|stringformat:"i" %}selected{% endif %}>
+                        {{ category.name_ar }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <!-- City -->
+            <div class="mb-3">
+                <label class="form-label">المدينة</label>
+                <select class="form-select" name="city">
+                    <option value="">جميع المدن</option>
+                    {% for city in cities %}
+                    <option value="{{ city.id }}" {% if request.GET.city == city.id|stringformat:"i" %}selected{% endif %}>
+                        {{ city.name_ar }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <!-- Price -->
+            <div class="mb-3">
+                <label class="form-label">السعر (درهم)</label>
+                <div class="row g-2">
+                    <div class="col">
+                        <input type="number" class="form-control" name="price_min" placeholder="من" value="{{ request.GET.price_min }}">
+                    </div>
+                    <div class="col">
+                        <input type="number" class="form-control" name="price_max" placeholder="إلى" value="{{ request.GET.price_max }}">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sort -->
+            <div class="mb-3">
+                <label class="form-label">الترتيب حسب</label>
+                <select class="form-select" name="sort">
+                    <option value="-created_at" {% if request.GET.sort == '-created_at' %}selected{% endif %}>الأحدث أولاً</option>
+                    <option value="price" {% if request.GET.sort == 'price' %}selected{% endif %}>السعر: منخفض إلى مرتفع</option>
+                    <option value="-price" {% if request.GET.sort == '-price' %}selected{% endif %}>السعر: مرتفع إلى منخفض</option>
+                    <option value="-views" {% if request.GET.sort == '-views' %}selected{% endif %}>الأكثر مشاهدة</option>
+                </select>
+            </div>
+            
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary" data-bs-dismiss="offcanvas">
+                    <i class="bi bi-check-lg me-1"></i> تطبيق
+                </button>
+                <a href="{% url 'core:search' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle me-1"></i> إعادة تعيين
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .filter-sidebar {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 10px;
+        position: sticky;
+        top: 100px;
+    }
+    
+    .filter-header {
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--primary);
+    }
+    
+    .filter-section {
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .active-filters {
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+    
+    .active-filters .badge {
+        font-size: 0.9rem;
+        padding: 0.5rem 0.75rem;
+    }
+    
+    .active-filters .badge a {
+        text-decoration: none;
+    }
+    
+    .no-results {
+        background: white;
+        padding: 3rem;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+    
+    .no-results .suggestions {
+        max-width: 400px;
+        margin: 0 auto;
+        text-align: right;
+    }
+    
+    .no-results .suggestions ul {
+        padding-right: 1.5rem;
+    }
+    
+    .no-results .suggestions li {
+        position: relative;
+        margin-bottom: 0.5rem;
+    }
+    
+    .no-results .suggestions li::before {
+        content: "•";
+        position: absolute;
+        right: -1rem;
+        color: var(--primary);
+    }
+    
+    /* Results Grid */
+    .results-grid .product-card {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        transition: transform 0.3s;
+        height: 100%;
+    }
+    
+    .results-grid .product-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .results-grid .product-image {
+        height: 200px;
+        overflow: hidden;
+    }
+    
+    .results-grid .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s;
+    }
+    
+    .results-grid .product-card:hover .product-image img {
+        transform: scale(1.05);
+    }
+    
+    .results-grid .product-info {
+        padding: 1rem;
+    }
+    
+    .results-grid .product-title {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        font-size: 1rem;
+        line-height: 1.4;
+        height: 2.8em;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+    
+    .results-grid .product-price {
+        color: var(--secondary);
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .results-grid .product-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        color: #666;
+    }
+    
+    /* Pagination */
+    .pagination .page-link {
+        color: var(--primary);
+        border: 1px solid #dee2e6;
+        margin: 0 2px;
+        border-radius: 5px;
+    }
+    
+    .pagination .page-item.active .page-link {
+        background: var(--primary);
+        border-color: var(--primary);
+    }
+    
+    @media (max-width: 768px) {
+        .search-header {
+            text-align: center;
+        }
+        
+        .results-grid .col-md-6 {
+            margin-bottom: 1rem;
+        }
+        
+        .results-grid .product-image {
+            height: 150px;
+        }
+        
+        .offcanvas {
+            width: 85% !important;
+        }
+    }
+</style>
+{% endblock %}

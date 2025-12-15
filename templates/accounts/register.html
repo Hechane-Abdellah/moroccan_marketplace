@@ -1,0 +1,2043 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}إنشاء حساب جديد - السوق المغربي{% endblock %}
+
+{% block content %}
+<div class="register-container">
+    <!-- Progress Steps -->
+    <div class="progress-steps">
+        <div class="container">
+            <div class="steps">
+                <div class="step active" data-step="1">
+                    <div class="step-circle">1</div>
+                    <div class="step-label">المعلومات الأساسية</div>
+                </div>
+                <div class="step" data-step="2">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">الأمان</div>
+                </div>
+                <div class="step" data-step="3">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">المعلومات الشخصية</div>
+                </div>
+                <div class="step" data-step="4">
+                    <div class="step-circle">4</div>
+                    <div class="step-label">الإعدادات</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Header -->
+                <div class="register-header text-center mb-5">
+                    <i class="bi bi-person-plus-fill register-icon"></i>
+                    <h1 class="register-title">انضم إلى مجتمعنا</h1>
+                    <p class="register-subtitle">أنشئ حسابك وابدأ البيع والشراء في دقائق</p>
+                    
+                    <!-- Benefits -->
+                    <div class="benefits">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="benefit-item">
+                                    <i class="bi bi-lightning-charge"></i>
+                                    <span>سهل وسريع</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="benefit-item">
+                                    <i class="bi bi-shield-check"></i>
+                                    <span>آمن ومحمي</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="benefit-item">
+                                    <i class="bi bi-phone"></i>
+                                    <span>متوفر على الجوال</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Registration Form -->
+                <div class="register-form-container">
+                    <form method="post" action="{% url 'accounts:register' %}" id="registrationForm" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Step 1: Basic Info -->
+                        <div class="form-step active" id="step1">
+                            <div class="step-header">
+                                <h3><i class="bi bi-person-badge me-2"></i>المعلومات الأساسية</h3>
+                                <p class="text-muted">أدخل معلوماتك الأساسية للبدء</p>
+                            </div>
+                            
+                            <div class="row g-4">
+                                <!-- Profile Picture -->
+                                <div class="col-12">
+                                    <div class="profile-picture-upload mb-4">
+                                        <div class="avatar-preview" id="avatarPreview">
+                                            <div class="avatar-placeholder">
+                                                <i class="bi bi-person-circle"></i>
+                                            </div>
+                                        </div>
+                                        <div class="upload-options">
+                                            <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('profile_picture').click()">
+                                                <i class="bi bi-camera me-2"></i>إضافة صورة شخصية
+                                            </button>
+                                            <input type="file" name="profile_picture" id="profile_picture" accept="image/*" hidden>
+                                            <p class="text-muted small mt-2">اختياري - الحجم الأقصى 2MB</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Username -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="username" class="form-label">
+                                            <i class="bi bi-person me-1"></i>اسم المستخدم *
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">@</span>
+                                            <input type="text" 
+                                                   class="form-control" 
+                                                   id="username" 
+                                                   name="username" 
+                                                   placeholder="اختر اسم مستخدم فريد"
+                                                   required
+                                                   oninput="checkUsername()">
+                                        </div>
+                                        <div class="form-feedback">
+                                            <div class="username-availability" id="usernameFeedback"></div>
+                                            <div class="form-text">سيظهر هذا الاسم في إعلاناتك وتفاعلاتك</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Phone Number -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="phone_number" class="form-label">
+                                            <i class="bi bi-phone me-1"></i>رقم الهاتف *
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">+212</span>
+                                            <input type="tel" 
+                                                   class="form-control" 
+                                                   id="phone_number" 
+                                                   name="phone_number" 
+                                                   placeholder="0612345678"
+                                                   pattern="[0-9]{9}"
+                                                   required
+                                                   oninput="formatPhoneNumber()">
+                                        </div>
+                                        <div class="form-feedback">
+                                            <div id="phoneFeedback" class="text-muted small"></div>
+                                            <div class="form-text">رقم هاتف مغربي صالح (10 أرقام بعد +212)</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Email -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="email" class="form-label">
+                                            <i class="bi bi-envelope me-1"></i>البريد الإلكتروني *
+                                        </label>
+                                        <input type="email" 
+                                               class="form-control" 
+                                               id="email" 
+                                               name="email" 
+                                               placeholder="example@email.com"
+                                               required
+                                               oninput="checkEmail()">
+                                        <div class="form-feedback">
+                                            <div id="emailFeedback"></div>
+                                            <div class="form-text">لإرسال إشعارات وتأكيد الحساب</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Account Type -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-person-rolodex me-1"></i>نوع الحساب
+                                        </label>
+                                        <div class="account-type-selector">
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="radio" name="account_type" id="individual" value="individual" checked>
+                                                <label class="form-check-label" for="individual">
+                                                    <i class="bi bi-person me-1"></i>فرد
+                                                </label>
+                                            </div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="radio" name="account_type" id="business" value="business">
+                                                <label class="form-check-label" for="business">
+                                                    <i class="bi bi-shop me-1"></i>متجر
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="form-text">يمكنك تغيير هذا لاحقاً</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="step-actions mt-5">
+                                <button type="button" class="btn btn-primary next-step" data-next="2">
+                                    التالي <i class="bi bi-arrow-left ms-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 2: Password & Security -->
+                        <div class="form-step" id="step2">
+                            <div class="step-header">
+                                <h3><i class="bi bi-shield-lock me-2"></i>الأمان وكلمة المرور</h3>
+                                <p class="text-muted">اختر كلمة مرور قوية لحماية حسابك</p>
+                            </div>
+                            
+                            <div class="row g-4">
+                                <!-- Password -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="password1" class="form-label">
+                                            <i class="bi bi-lock me-1"></i>كلمة المرور *
+                                        </label>
+                                        <div class="password-input">
+                                            <input type="password" 
+                                                   class="form-control" 
+                                                   id="password1" 
+                                                   name="password1" 
+                                                   placeholder="كلمة المرور"
+                                                   required
+                                                   oninput="checkPasswordStrength()">
+                                            <button type="button" class="password-toggle" onclick="togglePassword('password1')">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                        
+                                        <!-- Password Strength -->
+                                        <div class="password-strength mt-3">
+                                            <div class="strength-meter">
+                                                <div class="strength-bar" id="strengthBar"></div>
+                                            </div>
+                                            <div class="strength-labels">
+                                                <span class="strength-label" data-level="1">ضعيفة</span>
+                                                <span class="strength-label" data-level="2">ضعيفة</span>
+                                                <span class="strength-label" data-level="3">متوسطة</span>
+                                                <span class="strength-label" data-level="4">قوية</span>
+                                                <span class="strength-label" data-level="5">قوية جداً</span>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Password Requirements -->
+                                        <div class="password-requirements mt-3">
+                                            <small class="text-muted d-block mb-2">يجب أن تحتوي على:</small>
+                                            <ul class="requirements-list">
+                                                <li id="req-length"><i class="bi bi-circle"></i> 8 أحرف على الأقل</li>
+                                                <li id="req-uppercase"><i class="bi bi-circle"></i> حرف كبير (A-Z)</li>
+                                                <li id="req-number"><i class="bi bi-circle"></i> رقم واحد على الأقل (0-9)</li>
+                                                <li id="req-special"><i class="bi bi-circle"></i> رمز خاص (!@#$%^&*)</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Confirm Password -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="password2" class="form-label">
+                                            <i class="bi bi-lock me-1"></i>تأكيد كلمة المرور *
+                                        </label>
+                                        <div class="password-input">
+                                            <input type="password" 
+                                                   class="form-control" 
+                                                   id="password2" 
+                                                   name="password2" 
+                                                   placeholder="أعد إدخال كلمة المرور"
+                                                   required
+                                                   oninput="checkPasswordMatch()">
+                                            <button type="button" class="password-toggle" onclick="togglePassword('password2')">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                        <div class="form-feedback">
+                                            <div id="passwordMatchFeedback" class="mt-2"></div>
+                                        </div>
+                                        
+                                        <!-- Password Tips -->
+                                        <div class="password-tips mt-4">
+                                            <h6><i class="bi bi-lightbulb me-2"></i>نصائح لكلمة المرور:</h6>
+                                            <ul class="tips-list">
+                                                <li>لا تستخدم نفس كلمة المرور في أكثر من موقع</li>
+                                                <li>تجنب المعلومات الشخصية مثل تاريخ الميلاد</li>
+                                                <li>استخدم مزيجاً من الأحوال والأرقام والرموز</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="step-actions mt-5">
+                                <button type="button" class="btn btn-outline-secondary prev-step" data-prev="1">
+                                    <i class="bi bi-arrow-right me-2"></i> السابق
+                                </button>
+                                <button type="button" class="btn btn-primary next-step" data-next="3">
+                                    التالي <i class="bi bi-arrow-left ms-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 3: Personal Info -->
+                        <div class="form-step" id="step3">
+                            <div class="step-header">
+                                <h3><i class="bi bi-person-lines-fill me-2"></i>المعلومات الشخصية</h3>
+                                <p class="text-muted">أخبرنا المزيد عنك (اختياري)</p>
+                            </div>
+                            
+                            <div class="row g-4">
+                                <!-- Full Name -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="first_name" class="form-label">الاسم الأول</label>
+                                        <input type="text" 
+                                               class="form-control" 
+                                               id="first_name" 
+                                               name="first_name" 
+                                               placeholder="محمد">
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="last_name" class="form-label">الاسم الأخير</label>
+                                        <input type="text" 
+                                               class="form-control" 
+                                               id="last_name" 
+                                               name="last_name" 
+                                               placeholder="العلوي">
+                                    </div>
+                                </div>
+                                
+                                <!-- City -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="city" class="form-label">
+                                            <i class="bi bi-geo-alt me-1"></i>المدينة *
+                                        </label>
+                                        <select class="form-select" id="city" name="city" required>
+                                            <option value="">اختر مدينتك</option>
+                                            {% for city in cities %}
+                                            <option value="{{ city.id }}">{{ city.name_ar }}</option>
+                                            {% endfor %}
+                                            
+                                        </select>
+                                        <div class="form-text">سيتم عرض المنتجات في مدينتك أولاً</div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Address -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="address" class="form-label">العنوان</label>
+                                        <input type="text" 
+                                               class="form-control" 
+                                               id="address" 
+                                               name="address" 
+                                               placeholder="الحي، الشارع، رقم المنزل">
+                                    </div>
+                                </div>
+                                
+                                <!-- WhatsApp -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="whatsapp_number" class="form-label">
+                                            <i class="bi bi-whatsapp me-1"></i>واتساب
+                                        </label>
+                                        <input type="tel" 
+                                               class="form-control" 
+                                               id="whatsapp_number" 
+                                               name="whatsapp_number" 
+                                               placeholder="0612345678"
+                                               oninput="formatWhatsApp()">
+                                        <div class="form-text">لتمكين المشترين من التواصل معك عبر واتساب</div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Bio -->
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label for="bio" class="form-label">نبذة عنك</label>
+                                        <textarea class="form-control" 
+                                                  id="bio" 
+                                                  name="bio" 
+                                                  rows="3"
+                                                  placeholder="أخبرنا عن نفسك، اهتماماتك، خبراتك..."></textarea>
+                                        <div class="form-text">سيظهر هذا الوصف في صفحتك الشخصية</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="step-actions mt-5">
+                                <button type="button" class="btn btn-outline-secondary prev-step" data-prev="2">
+                                    <i class="bi bi-arrow-right me-2"></i> السابق
+                                </button>
+                                <button type="button" class="btn btn-primary next-step" data-next="4">
+                                    التالي <i class="bi bi-arrow-left ms-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 4: Preferences & Terms -->
+                        <div class="form-step" id="step4">
+                            <div class="step-header">
+                                <h3><i class="bi bi-gear me-2"></i>الإعدادات والموافقات</h3>
+                                <p class="text-muted">اختر إعداداتك واقرأ الشروط</p>
+                            </div>
+                            
+                            <div class="row g-4">
+                                <!-- Notifications -->
+                                <div class="col-md-6">
+                                    <div class="preferences-card">
+                                        <h6><i class="bi bi-bell me-2"></i>الإشعارات</h6>
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input" type="checkbox" id="notify_messages" name="notify_messages" checked>
+                                            <label class="form-check-label" for="notify_messages">
+                                                إشعارات الرسائل والمحادثات
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input" type="checkbox" id="notify_sales" name="notify_sales" checked>
+                                            <label class="form-check-label" for="notify_sales">
+                                                إشعارات المبيعات والعروض
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="notify_updates" name="notify_updates">
+                                            <label class="form-check-label" for="notify_updates">
+                                                تحديثات المنصة والعروض الترويجية
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Privacy -->
+                                <div class="col-md-6">
+                                    <div class="preferences-card">
+                                        <h6><i class="bi bi-shield me-2"></i>الخصوصية</h6>
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input" type="checkbox" id="profile_public" name="profile_public" checked>
+                                            <label class="form-check-label" for="profile_public">
+                                                جعل ملفي الشخصي عاماً
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input" type="checkbox" id="show_phone" name="show_phone" checked>
+                                            <label class="form-check-label" for="show_phone">
+                                                إظهار رقم هاتفي في الإعلانات
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="show_email" name="show_email">
+                                            <label class="form-check-label" for="show_email">
+                                                إظهار بريدي الإلكتروني
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Terms & Conditions -->
+                                <div class="col-12">
+                                    <div class="terms-card">
+                                        <h6><i class="bi bi-file-text me-2"></i>الشروط والموافقات</h6>
+                                        
+                                        <div class="terms-content" id="termsContent">
+                                            <h6>شروط استخدام منصة السوق المغربي</h6>
+                                            <p>مرحباً بك في منصة السوق المغربي. باستخدامك للمنصة، فإنك توافق على الالتزام بالشروط التالية:</p>
+                                            
+                                            <h6 class="mt-3">1. قبول الشروط</h6>
+                                            <p>بإنشائك لحساب في المنصة، فإنك تؤكد أنك:</p>
+                                            <ul>
+                                                <li>بلغت 18 سنة من العمر أو أكثر</li>
+                                                <li>قادر قانونياً على الالتزام بالاتفاقيات</li>
+                                                <li>ستوفر معلومات دقيقة وكاملة</li>
+                                            </ul>
+                                            
+                                            <h6 class="mt-3">2. المسؤوليات</h6>
+                                            <p>أنت مسؤول عن:</p>
+                                            <ul>
+                                                <li>الحفاظ على سرية معلومات حسابك</li>
+                                                <li>جميع الأنشطة التي تتم تحت حسابك</li>
+                                                <li>توفير معلومات صحيحة ودقيقة</li>
+                                            </ul>
+                                            
+                                            <h6 class="mt-3">3. قواعد السلوك</h6>
+                                            <p>تتعهد بعدم:</p>
+                                            <ul>
+                                                <li>نشر محتوى غير قانوني أو مسيء</li>
+                                                <li>الانتحال أو التصرف باسم آخر</li>
+                                                <li>ممارسة أنشطة احتيالية</li>
+                                                <li>نشر إعلانات مضللة</li>
+                                            </ul>
+                                            
+                                            <h6 class="mt-3">4. الخصوصية</h6>
+                                            <p>نلتزم بحماية خصوصيتك وفق سياسة الخصوصية. نستخدم بياناتك فقط لتقديم الخدمات وتحسين تجربتك.</p>
+                                            
+                                            <h6 class="mt-3">5. إجراءات التنفيذ</h6>
+                                            <p>نحتفظ بالحق في:</p>
+                                            <ul>
+                                                <li>تعليق أو إيقاف الحسابات المخالفة</li>
+                                                <li>إزالة المحتوى المخالف</li>
+                                                <li>تعديل الشروط في أي وقت</li>
+                                            </ul>
+                                            
+                                            <p class="mt-3"><strong>آخر تحديث:</strong> {% now "d/m/Y" %}</p>
+                                        </div>
+                                        
+                                        <div class="form-check mt-4">
+                                            <input class="form-check-input" type="checkbox" id="terms" name="terms" required>
+                                            <label class="form-check-label" for="terms">
+                                                أوافق على 
+                                                <a href="{% url 'core:terms' %}" target="_blank">شروط الاستخدام</a>
+                                                و
+                                                <a href="{% url 'core:privacy' %}" target="_blank">سياسة الخصوصية</a>
+                                                للمنصة
+                                            </label>
+                                        </div>
+                                        
+                                        <div class="form-check mt-3">
+                                            <input class="form-check-input" type="checkbox" id="age_confirm" name="age_confirm" required>
+                                            <label class="form-check-label" for="age_confirm">
+                                                أؤكد أن عمري 18 سنة أو أكثر
+                                            </label>
+                                        </div>
+                                        
+                                        <div class="form-check mt-3">
+                                            <input class="form-check-input" type="checkbox" id="newsletter" name="newsletter">
+                                            <label class="form-check-label" for="newsletter">
+                                                أرغب في تلقي النشرة الإخبارية والعروض الخاصة عبر البريد الإلكتروني
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Final Review -->
+                                <div class="col-12">
+                                    <div class="review-card">
+                                        <h6><i class="bi bi-check-circle me-2"></i>مراجعة المعلومات</h6>
+                                        <div class="review-summary">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <p><strong>اسم المستخدم:</strong> <span id="reviewUsername">-</span></p>
+                                                    <p><strong>رقم الهاتف:</strong> <span id="reviewPhone">-</span></p>
+                                                    <p><strong>المدينة:</strong> <span id="reviewCity">-</span></p>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <p><strong>البريد الإلكتروني:</strong> <span id="reviewEmail">-</span></p>
+                                                    <p><strong>نوع الحساب:</strong> <span id="reviewAccountType">فرد</span></p>
+                                                    <p><strong>حالة كلمة المرور:</strong> <span id="reviewPasswordStrength">-</span></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="step-actions mt-5">
+                                <button type="button" class="btn btn-outline-secondary prev-step" data-prev="3">
+                                    <i class="bi bi-arrow-right me-2"></i> السابق
+                                </button>
+                                <button type="submit" class="btn btn-success" id="submitBtn">
+                                    <i class="bi bi-check-lg me-2"></i> إنشاء الحساب
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Login Link -->
+                <div class="login-link text-center mt-5">
+                    <p class="mb-0">
+                        لديك حساب بالفعل؟ 
+                        <a href="{% url 'accounts:login' %}" class="fw-bold">سجل دخولك من هنا</a>
+                    </p>
+                </div>
+                
+                <!-- Trust Signals -->
+                <div class="trust-signals mt-4">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="trust-item text-center">
+                                <i class="bi bi-shield-check"></i>
+                                <p class="small mb-0">بياناتك محمية</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="trust-item text-center">
+                                <i class="bi bi-lightning-charge"></i>
+                                <p class="small mb-0">تسجيل سريع</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="trust-item text-center">
+                                <i class="bi bi-phone"></i>
+                                <p class="small mb-0">تدعم الجوال</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --primary: #2c3e50;
+        --secondary: #e74c3c;
+        --success: #27ae60;
+        --danger: #e74c3c;
+        --warning: #f39c12;
+        --info: #3498db;
+        --light: #f8f9fa;
+        --dark: #343a40;
+    }
+    
+    .register-container {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        min-height: 100vh;
+        padding-bottom: 3rem;
+    }
+    
+    /* Progress Steps */
+    .progress-steps {
+        background: white;
+        padding: 1.5rem 0;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        position: sticky;
+        top: 76px;
+        z-index: 1000;
+    }
+    
+    .steps {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .steps::before {
+        content: '';
+        position: absolute;
+        top: 25px;
+        right: 50px;
+        left: 50px;
+        height: 2px;
+        background: #dee2e6;
+        z-index: 1;
+    }
+    
+    .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        z-index: 2;
+        flex: 1;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .step:hover:not(.active):not(.completed) .step-circle {
+        background: #f8f9fa;
+        border-color: var(--primary);
+    }
+    
+    .step.active .step-circle {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+        transform: scale(1.1);
+        box-shadow: 0 4px 12px rgba(44, 62, 80, 0.3);
+    }
+    
+    .step.completed .step-circle {
+        background: var(--success);
+        color: white;
+        border-color: var(--success);
+        box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+    }
+    
+    .step.completed .step-circle::after {
+        content: '✓';
+        font-family: 'bootstrap-icons';
+    }
+    
+    .step-circle {
+        width: 50px;
+        height: 50px;
+        border: 2px solid #dee2e6;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        background: white;
+        margin-bottom: 0.5rem;
+        transition: all 0.3s;
+        font-size: 1.1rem;
+    }
+    
+    .step-label {
+        font-size: 0.9rem;
+        text-align: center;
+        color: #666;
+        font-weight: 600;
+        transition: color 0.3s;
+    }
+    
+    .step.active .step-label {
+        color: var(--primary);
+        font-weight: 700;
+    }
+    
+    .step.completed .step-label {
+        color: var(--success);
+    }
+    
+    /* Header */
+    .register-header {
+        padding: 2rem 0;
+    }
+    
+    .register-icon {
+        font-size: 4rem;
+        color: var(--primary);
+        margin-bottom: 1rem;
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+    
+    .register-title {
+        font-weight: 800;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+        font-size: 2.5rem;
+    }
+    
+    .register-subtitle {
+        color: #666;
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .benefits {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .benefit-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 1rem;
+        transition: transform 0.3s;
+    }
+    
+    .benefit-item:hover {
+        transform: translateY(-5px);
+    }
+    
+    .benefit-item i {
+        font-size: 2rem;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+    }
+    
+    .benefit-item span {
+        font-size: 0.9rem;
+        color: #666;
+    }
+    
+    /* Form Container */
+    .register-form-container {
+        background: white;
+        padding: 3rem;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    }
+    
+    /* Form Steps */
+    .form-step {
+        display: none;
+        animation: fadeIn 0.5s ease;
+    }
+    
+    .form-step.active {
+        display: block;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .step-header {
+        margin-bottom: 2.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 2px solid #f8f9fa;
+        position: relative;
+    }
+    
+    .step-header::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        right: 0;
+        width: 100px;
+        height: 2px;
+        background: var(--primary);
+    }
+    
+    .step-header h3 {
+        color: var(--primary);
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+    }
+    
+    /* Form Elements */
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        color: var(--dark);
+    }
+    
+    .form-label i {
+        width: 20px;
+        color: var(--primary);
+    }
+    
+    .input-group-text {
+        background: #f8f9fa;
+        border-color: #dee2e6;
+        font-weight: 600;
+    }
+    
+    .form-feedback {
+        margin-top: 0.5rem;
+        min-height: 1.5rem;
+    }
+    
+    .username-availability {
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .username-available {
+        color: var(--success);
+    }
+    
+    .username-available::before {
+        content: '✓ ';
+        font-family: 'bootstrap-icons';
+    }
+    
+    .username-taken {
+        color: var(--danger);
+    }
+    
+    .username-taken::before {
+        content: '✗ ';
+        font-family: 'bootstrap-icons';
+    }
+    
+    .username-checking {
+        color: var(--warning);
+    }
+    
+    .username-checking::before {
+        content: '⏳ ';
+        font-family: 'bootstrap-icons';
+    }
+    
+    /* Profile Picture Upload */
+    .profile-picture-upload {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        flex-wrap: wrap;
+    }
+    
+    .avatar-preview {
+        width: 100px;
+        height: 100px;
+        position: relative;
+    }
+    
+    .avatar-placeholder {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, var(--primary) 0%, #3498db 100%);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        border: 3px solid #f8f9fa;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        transition: all 0.3s;
+    }
+    
+    .avatar-preview:hover .avatar-placeholder {
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    .avatar-preview img {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #f8f9fa;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        transition: all 0.3s;
+    }
+    
+    .avatar-preview:hover img {
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    .upload-options {
+        flex: 1;
+        min-width: 200px;
+    }
+    
+    /* Account Type Selector */
+    .account-type-selector {
+        display: flex;
+        gap: 1.5rem;
+        margin-top: 0.5rem;
+        flex-wrap: wrap;
+    }
+    
+    .account-type-selector .form-check {
+        flex: 1;
+        text-align: center;
+        min-width: 120px;
+    }
+    
+    .account-type-selector .form-check-label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 1rem;
+        border: 2px solid #dee2e6;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+        background: white;
+        height: 100%;
+    }
+    
+    .account-type-selector .form-check-label:hover {
+        border-color: var(--primary);
+        background: rgba(44, 62, 80, 0.05);
+    }
+    
+    .account-type-selector .form-check-input:checked + .form-check-label {
+        border-color: var(--primary);
+        background: rgba(44, 62, 80, 0.1);
+        box-shadow: 0 4px 8px rgba(44, 62, 80, 0.1);
+    }
+    
+    .account-type-selector .form-check-label i {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        color: var(--primary);
+    }
+    
+    /* Password Input */
+    .password-input {
+        position: relative;
+    }
+    
+    .password-toggle {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #666;
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: 4px;
+        transition: all 0.3s;
+    }
+    
+    .password-toggle:hover {
+        color: var(--primary);
+        background: rgba(0,0,0,0.05);
+    }
+    
+    /* Password Strength */
+    .password-strength {
+        margin-top: 1rem;
+    }
+    
+    .strength-meter {
+        height: 8px;
+        background: #f8f9fa;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-bottom: 0.5rem;
+        position: relative;
+    }
+    
+    .strength-bar {
+        height: 100%;
+        width: 0%;
+        border-radius: 4px;
+        transition: all 0.3s;
+        position: absolute;
+        left: 0;
+        top: 0;
+    }
+    
+    .strength-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        color: #666;
+    }
+    
+    .strength-label {
+        position: relative;
+        transition: all 0.3s;
+    }
+    
+    .strength-label.active {
+        color: var(--primary);
+        font-weight: 600;
+        transform: scale(1.1);
+    }
+    
+    /* Password Requirements */
+    .password-requirements {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-top: 1rem;
+        border: 1px solid #dee2e6;
+    }
+    
+    .requirements-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.5rem;
+    }
+    
+    @media (max-width: 768px) {
+        .requirements-list {
+            grid-template-columns: 1fr;
+        }
+    }
+    
+    .requirements-list li {
+        font-size: 0.85rem;
+        color: #666;
+        display: flex;
+        align-items: center;
+        transition: color 0.3s;
+    }
+    
+    .requirements-list li i {
+        margin-left: 0.5rem;
+        font-size: 0.7rem;
+        transition: color 0.3s;
+    }
+    
+    .requirements-list li.valid {
+        color: var(--success);
+    }
+    
+    .requirements-list li.valid i::before {
+        content: "\F26E";
+        font-family: 'bootstrap-icons';
+        color: var(--success);
+    }
+    
+    .requirements-list li.invalid {
+        color: var(--danger);
+    }
+    
+    /* Password Tips */
+    .password-tips {
+        background: #e8f4fd;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-top: 1rem;
+        border: 1px solid #d1ecf1;
+    }
+    
+    .password-tips h6 {
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+    
+    .tips-list {
+        list-style: none;
+        padding: 0;
+        margin: 0.5rem 0 0 0;
+    }
+    
+    .tips-list li {
+        font-size: 0.85rem;
+        color: #666;
+        padding: 0.25rem 0;
+        position: relative;
+        padding-right: 1.5rem;
+    }
+    
+    .tips-list li::before {
+        content: "✓";
+        position: absolute;
+        right: 0;
+        color: var(--success);
+        font-weight: bold;
+    }
+    
+    /* Preferences Cards */
+    .preferences-card {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 10px;
+        height: 100%;
+        border: 1px solid #dee2e6;
+        transition: all 0.3s;
+    }
+    
+    .preferences-card:hover {
+        border-color: var(--primary);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .preferences-card h6 {
+        color: var(--primary);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        font-weight: 600;
+    }
+    
+    .preferences-card .form-check-label {
+        font-size: 0.9rem;
+        color: #666;
+    }
+    
+    /* Terms Card */
+    .terms-card {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 10px;
+        border: 1px solid #dee2e6;
+    }
+    
+    .terms-card h6 {
+        color: var(--primary);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        font-weight: 600;
+    }
+    
+    .terms-content {
+        max-height: 200px;
+        overflow-y: auto;
+        padding: 1rem;
+        background: white;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+        font-size: 0.9rem;
+        line-height: 1.6;
+    }
+    
+    .terms-content::-webkit-scrollbar {
+        width: 8px;
+    }
+    
+    .terms-content::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+    }
+    
+    .terms-content::-webkit-scrollbar-thumb {
+        background: var(--primary);
+        border-radius: 4px;
+    }
+    
+    .terms-content h6 {
+        color: var(--primary);
+        margin-top: 1rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+    
+    .terms-content p {
+        margin-bottom: 0.5rem;
+        color: #666;
+    }
+    
+    .terms-content ul {
+        padding-right: 1.5rem;
+        color: #666;
+    }
+    
+    .terms-content li {
+        margin-bottom: 0.25rem;
+    }
+    
+    .terms-card .form-check-label {
+        font-size: 0.9rem;
+        color: #666;
+    }
+    
+    .terms-card .form-check-label a {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 600;
+    }
+    
+    .terms-card .form-check-label a:hover {
+        text-decoration: underline;
+    }
+    
+    /* Review Card */
+    .review-card {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 10px;
+        border: 1px solid #dee2e6;
+    }
+    
+    .review-card h6 {
+        color: var(--primary);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        font-weight: 600;
+    }
+    
+    .review-summary {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+    }
+    
+    .review-summary p {
+        margin-bottom: 0.75rem;
+        color: #666;
+        font-size: 0.95rem;
+    }
+    
+    .review-summary strong {
+        color: var(--dark);
+        min-width: 120px;
+        display: inline-block;
+    }
+    
+    .review-summary span {
+        color: var(--primary);
+        font-weight: 500;
+    }
+    
+    /* Step Actions */
+    .step-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 2rem;
+        border-top: 1px solid #dee2e6;
+    }
+    
+    .step-actions .btn {
+        min-width: 120px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        border-radius: 10px;
+        transition: all 0.3s;
+    }
+    
+    .step-actions .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    /* Login Link */
+    .login-link {
+        padding: 1.5rem;
+        background: white;
+        border-radius: 10px;
+        margin-top: 2rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    
+    .login-link p {
+        color: #666;
+        font-size: 1rem;
+    }
+    
+    .login-link a {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 700;
+        transition: color 0.3s;
+    }
+    
+    .login-link a:hover {
+        color: var(--secondary);
+        text-decoration: underline;
+    }
+    
+    /* Trust Signals */
+    .trust-signals {
+        padding: 1.5rem;
+        background: white;
+        border-radius: 10px;
+        margin-top: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    
+    .trust-item {
+        padding: 1rem;
+        transition: transform 0.3s;
+    }
+    
+    .trust-item:hover {
+        transform: translateY(-5px);
+    }
+    
+    .trust-item i {
+        font-size: 2rem;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+    }
+    
+    .trust-item p {
+        color: #666;
+    }
+    
+    /* Error States */
+    .is-invalid {
+        border-color: var(--danger) !important;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23e74c3c'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23e74c3c' stroke='none'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: left calc(0.375em + 0.1875rem) center;
+        background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+    }
+    
+    .is-valid {
+        border-color: var(--success) !important;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%2327ae60' d='M2.3 6.73L.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: left calc(0.375em + 0.1875rem) center;
+        background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+    }
+    
+    /* Validation Messages */
+    .invalid-feedback {
+        display: none;
+        width: 100%;
+        margin-top: 0.25rem;
+        font-size: 0.875em;
+        color: var(--danger);
+    }
+    
+    .was-validated .form-control:invalid ~ .invalid-feedback {
+        display: block;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .register-form-container {
+            padding: 1.5rem;
+        }
+        
+        .progress-steps {
+            position: static;
+            top: auto;
+        }
+        
+        .steps::before {
+            right: 40px;
+            left: 40px;
+        }
+        
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            font-size: 1rem;
+        }
+        
+        .step-label {
+            font-size: 0.8rem;
+        }
+        
+        .register-title {
+            font-size: 2rem;
+        }
+        
+        .profile-picture-upload {
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .account-type-selector {
+            justify-content: center;
+        }
+        
+        .step-actions {
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .step-actions .btn {
+            width: 100%;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .steps::before {
+            right: 30px;
+            left: 30px;
+        }
+        
+        .step-circle {
+            width: 35px;
+            height: 35px;
+            font-size: 0.9rem;
+        }
+        
+        .step-label {
+            font-size: 0.75rem;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // متغيرات عامة
+        let currentStep = 1;
+        const totalSteps = 4;
+        let usernameAvailable = false;
+        let emailAvailable = false;
+        let passwordStrength = 0;
+        
+        // تهيئة الخطوات
+        initializeSteps();
+        
+        // وظيفة تهيئة النظام
+        function initializeSteps() {
+            // تحديث العرض للمراجعة
+            updateReviewSummary();
+            
+            // إعداد المستمعين للأزرار
+            document.querySelectorAll('.next-step').forEach(button => {
+                button.addEventListener('click', handleNextStep);
+            });
+            
+            document.querySelectorAll('.prev-step').forEach(button => {
+                button.addEventListener('click', handlePrevStep);
+            });
+            
+            // إعداد أزرار الخطوات
+            document.querySelectorAll('.step').forEach(step => {
+                step.addEventListener('click', handleStepClick);
+            });
+            
+            // إعداد رفع الصورة
+            document.getElementById('profile_picture').addEventListener('change', handleProfilePicture);
+            
+            // إعداد إرسال النموذج
+            document.getElementById('registrationForm').addEventListener('submit', handleFormSubmit);
+        }
+        
+        // التعامل مع الضغط على التالي
+        function handleNextStep(e) {
+            e.preventDefault();
+            const nextStep = parseInt(e.target.dataset.next);
+            
+            if (validateCurrentStep(currentStep)) {
+                goToStep(nextStep);
+            }
+        }
+        
+        // التعامل مع الضغط على السابق
+        function handlePrevStep(e) {
+            e.preventDefault();
+            const prevStep = parseInt(e.target.dataset.prev);
+            goToStep(prevStep);
+        }
+        
+        // التعامل مع الضغط على الخطوة
+        function handleStepClick(e) {
+            const step = e.currentTarget;
+            const stepNumber = parseInt(step.dataset.step);
+            
+            // السماح بالعودة للخطوات السابقة فقط
+            if (stepNumber < currentStep) {
+                goToStep(stepNumber);
+            }
+        }
+        
+        // الانتقال إلى خطوة محددة
+        function goToStep(stepNumber) {
+            // إخفاء الخطوة الحالية
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            document.querySelector(`.step[data-step="${currentStep}"]`).classList.remove('active');
+            
+            // عرض الخطوة الجديدة
+            document.getElementById(`step${stepNumber}`).classList.add('active');
+            document.querySelector(`.step[data-step="${stepNumber}"]`).classList.add('active');
+            
+            // تحديث حالة الخطوات المكتملة
+            for (let i = 1; i < stepNumber; i++) {
+                document.querySelector(`.step[data-step="${i}"]`).classList.add('completed');
+            }
+            
+            // تحديث المتغير الحالي
+            currentStep = stepNumber;
+            
+            // تحديث العرض للمراجعة
+            if (stepNumber === 4) {
+                updateReviewSummary();
+            }
+            
+            // تمرير التركيز لبداية الخطوة
+            document.getElementById(`step${stepNumber}`).focus();
+        }
+        
+        // التحقق من صحة الخطوة الحالية
+        function validateCurrentStep(step) {
+            let isValid = true;
+            
+            switch(step) {
+                case 1:
+                    isValid = validateStep1();
+                    break;
+                case 2:
+                    isValid = validateStep2();
+                    break;
+                case 3:
+                    isValid = validateStep3();
+                    break;
+            }
+            
+            if (!isValid) {
+                showStepError(step);
+            }
+            
+            return isValid;
+        }
+        
+        // التحقق من صحة الخطوة الأولى
+        function validateStep1() {
+            let isValid = true;
+            const username = document.getElementById('username');
+            const phone = document.getElementById('phone_number');
+            const email = document.getElementById('email');
+            
+            // التحقق من اسم المستخدم
+            if (!username.value.trim()) {
+                markInvalid(username, 'اسم المستخدم مطلوب');
+                isValid = false;
+            } else if (!/^[a-zA-Z0-9_]{3,30}$/.test(username.value)) {
+                markInvalid(username, 'اسم المستخدم يجب أن يحتوي على 3-30 حرفاً (أحرف إنجليزية، أرقام، _)');
+                isValid = false;
+            } else if (!usernameAvailable) {
+                markInvalid(username, 'اسم المستخدم غير متاح');
+                isValid = false;
+            } else {
+                markValid(username);
+            }
+            
+            // التحقق من رقم الهاتف
+            if (!phone.value.trim()) {
+                markInvalid(phone, 'رقم الهاتف مطلوب');
+                isValid = false;
+            } else if (!/^[0-9]{10}$/.test(phone.value)) {
+                markInvalid(phone, 'رقم الهاتف يجب أن يتكون من 10 أرقام');
+                isValid = false;
+            } else {
+                markValid(phone);
+            }
+            
+            // التحقق من البريد الإلكتروني
+            if (!email.value.trim()) {
+                markInvalid(email, 'البريد الإلكتروني مطلوب');
+                isValid = false;
+            } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
+                markInvalid(email, 'البريد الإلكتروني غير صالح');
+                isValid = false;
+            } else if (!emailAvailable) {
+                markInvalid(email, 'البريد الإلكتروني مستخدم بالفعل');
+                isValid = false;
+            } else {
+                markValid(email);
+            }
+            
+            return isValid;
+        }
+        
+        // التحقق من صحة الخطوة الثانية
+        function validateStep2() {
+            let isValid = true;
+            const password1 = document.getElementById('password1');
+            const password2 = document.getElementById('password2');
+            
+            // التحقق من قوة كلمة المرور
+            if (!password1.value.trim()) {
+                markInvalid(password1, 'كلمة المرور مطلوبة');
+                isValid = false;
+            } else if (passwordStrength < 3) {
+                markInvalid(password1, 'كلمة المرور ضعيفة جداً');
+                isValid = false;
+            } else {
+                markValid(password1);
+            }
+            
+            // التحقق من تطابق كلمة المرور
+            if (!password2.value.trim()) {
+                markInvalid(password2, 'تأكيد كلمة المرور مطلوب');
+                isValid = false;
+            } else if (password1.value !== password2.value) {
+                markInvalid(password2, 'كلمتا المرور غير متطابقتين');
+                isValid = false;
+            } else {
+                markValid(password2);
+            }
+            
+            return isValid;
+        }
+        
+        // التحقق من صحة الخطوة الثالثة
+        function validateStep3() {
+            let isValid = true;
+            const city = document.getElementById('city');
+            
+            // التحقق من المدينة
+            if (!city.value) {
+                markInvalid(city, 'يرجى اختيار المدينة');
+                isValid = false;
+            } else {
+                markValid(city);
+            }
+            
+            return isValid;
+        }
+        
+        // عرض خطأ في الخطوة
+        function showStepError(step) {
+            const stepElement = document.getElementById(`step${step}`);
+            stepElement.classList.add('shake-animation');
+            
+            setTimeout(() => {
+                stepElement.classList.remove('shake-animation');
+            }, 500);
+        }
+        
+        // هزة للخطوة عند الخطأ
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+                20%, 40%, 60%, 80% { transform: translateX(10px); }
+            }
+            .shake-animation {
+                animation: shake 0.5s;
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // التعامل مع رفع الصورة الشخصية
+        function handleProfilePicture(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            // التحقق من حجم الملف
+            if (file.size > 2 * 1024 * 1024) {
+                alert('حجم الملف يجب أن لا يتجاوز 2MB');
+                e.target.value = '';
+                return;
+            }
+            
+            // التحقق من نوع الملف
+            if (!file.type.match('image.*')) {
+                alert('الرجاء اختيار صورة فقط');
+                e.target.value = '';
+                return;
+            }
+            
+            // عرض المعاينة
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const preview = document.getElementById('avatarPreview');
+                const placeholder = preview.querySelector('.avatar-placeholder');
+                
+                if (placeholder) {
+                    placeholder.style.display = 'none';
+                }
+                
+                let img = preview.querySelector('img');
+                if (!img) {
+                    img = document.createElement('img');
+                    preview.appendChild(img);
+                }
+                
+                img.src = e.target.result;
+                img.alt = 'صورة الملف الشخصي';
+            };
+            
+            reader.readAsDataURL(file);
+        }
+        
+        // التحقق من اسم المستخدم
+        window.checkUsername = function() {
+            const username = document.getElementById('username').value.trim();
+            const feedback = document.getElementById('usernameFeedback');
+            
+            if (!username) {
+                feedback.innerHTML = '';
+                feedback.className = 'username-availability';
+                usernameAvailable = false;
+                return;
+            }
+            
+            if (!/^[a-zA-Z0-9_]{3,30}$/.test(username)) {
+                feedback.innerHTML = 'يجب أن يحتوي على 3-30 حرفاً (أحرف إنجليزية، أرقام، _)';
+                feedback.className = 'username-availability username-taken';
+                usernameAvailable = false;
+                return;
+            }
+            
+            feedback.innerHTML = 'جاري التحقق...';
+            feedback.className = 'username-availability username-checking';
+            
+            // محاكاة طلب AJAX للتحقق من اسم المستخدم
+            setTimeout(() => {
+                // في التطبيق الحقيقي، سيتم استدعاء API للتحقق
+                const isAvailable = Math.random() > 0.3; // محاكاة للتوفر
+                
+                if (isAvailable) {
+                    feedback.innerHTML = 'اسم المستخدم متاح ✓';
+                    feedback.className = 'username-availability username-available';
+                    usernameAvailable = true;
+                    markValid(document.getElementById('username'));
+                } else {
+                    feedback.innerHTML = 'اسم المستخدم غير متاح ✗';
+                    feedback.className = 'username-availability username-taken';
+                    usernameAvailable = false;
+                    markInvalid(document.getElementById('username'), 'اسم المستخدم غير متاح');
+                }
+            }, 500);
+        };
+        
+        // تنسيق رقم الهاتف
+        window.formatPhoneNumber = function() {
+            const phoneInput = document.getElementById('phone_number');
+            let value = phoneInput.value.replace(/\D/g, '');
+            
+            if (value.length > 10) {
+                value = value.substring(0, 10);
+            }
+            
+            phoneInput.value = value;
+            
+            // تحديث العرض في المراجعة
+            updateReviewSummary();
+        };
+        
+        // التحقق من البريد الإلكتروني
+        window.checkEmail = function() {
+            const email = document.getElementById('email').value.trim();
+            const feedback = document.getElementById('emailFeedback');
+            
+            if (!email) {
+                feedback.innerHTML = '';
+                emailAvailable = false;
+                return;
+            }
+            
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                feedback.innerHTML = '<small class="text-danger">البريد الإلكتروني غير صالح</small>';
+                emailAvailable = false;
+                markInvalid(document.getElementById('email'), 'البريد الإلكتروني غير صالح');
+                return;
+            }
+            
+            // محاكاة التحقق من البريد الإلكتروني
+            setTimeout(() => {
+                // في التطبيق الحقيقي، سيتم استدعاء API للتحقق
+                const isAvailable = Math.random() > 0.4; // محاكاة للتوفر
+                
+                if (isAvailable) {
+                    feedback.innerHTML = '<small class="text-success">البريد الإلكتروني متاح</small>';
+                    emailAvailable = true;
+                    markValid(document.getElementById('email'));
+                } else {
+                    feedback.innerHTML = '<small class="text-danger">البريد الإلكتروني مستخدم بالفعل</small>';
+                    emailAvailable = false;
+                    markInvalid(document.getElementById('email'), 'البريد الإلكتروني مستخدم بالفعل');
+                }
+            }, 500);
+            
+            // تحديث العرض في المراجعة
+            updateReviewSummary();
+        };
+        
+        // التحقق من قوة كلمة المرور
+        window.checkPasswordStrength = function() {
+            const password = document.getElementById('password1').value;
+            const strengthBar = document.getElementById('strengthBar');
+            const strengthLabels = document.querySelectorAll('.strength-label');
+            const requirements = {
+                length: document.getElementById('req-length'),
+                uppercase: document.getElementById('req-uppercase'),
+                number: document.getElementById('req-number'),
+                special: document.getElementById('req-special')
+            };
+            
+            let score = 0;
+            
+            // طول كلمة المرور
+            if (password.length >= 8) {
+                score++;
+                requirements.length.classList.add('valid');
+            } else {
+                requirements.length.classList.remove('valid');
+            }
+            
+            // أحرف كبيرة
+            if (/[A-Z]/.test(password)) {
+                score++;
+                requirements.uppercase.classList.add('valid');
+            } else {
+                requirements.uppercase.classList.remove('valid');
+            }
+            
+            // أرقام
+            if (/[0-9]/.test(password)) {
+                score++;
+                requirements.number.classList.add('valid');
+            } else {
+                requirements.number.classList.remove('valid');
+            }
+            
+            // رموز خاصة
+            if (/[!@#$%^&*]/.test(password)) {
+                score++;
+                requirements.special.classList.add('valid');
+            } else {
+                requirements.special.classList.remove('valid');
+            }
+            
+            // تحديث شريط القوة
+            const width = (score / 4) * 100;
+            strengthBar.style.width = `${width}%`;
+            
+            // تحديث لون شريط القوة
+            if (score === 0) {
+                strengthBar.style.backgroundColor = '#dee2e6';
+            } else if (score === 1) {
+                strengthBar.style.backgroundColor = '#e74c3c';
+            } else if (score === 2) {
+                strengthBar.style.backgroundColor = '#f39c12';
+            } else if (score === 3) {
+                strengthBar.style.backgroundColor = '#3498db';
+            } else if (score === 4) {
+                strengthBar.style.backgroundColor = '#27ae60';
+            }
+            
+            // تحديث التسميات
+            strengthLabels.forEach(label => {
+                label.classList.remove('active');
+                if (parseInt(label.dataset.level) === score) {
+                    label.classList.add('active');
+                }
+            });
+            
+            passwordStrength = score;
+            
+            // التحقق من تطابق كلمة المرور
+            checkPasswordMatch();
+            
+            // تحديث العرض في المراجعة
+            updateReviewSummary();
+        };
+        
+        // التحقق من تطابق كلمة المرور
+        window.checkPasswordMatch = function() {
+            const password1 = document.getElementById('password1').value;
+            const password2 = document.getElementById('password2').value;
+            const feedback = document.getElementById('passwordMatchFeedback');
+            
+            if (!password2) {
+                feedback.innerHTML = '';
+                return;
+            }
+            
+            if (password1 === password2) {
+                feedback.innerHTML = '<small class="text-success">كلمتا المرور متطابقتان ✓</small>';
+                markValid(document.getElementById('password2'));
+            } else {
+                feedback.innerHTML = '<small class="text-danger">كلمتا المرور غير متطابقتين ✗</small>';
+                markInvalid(document.getElementById('password2'), 'كلمتا المرور غير متطابقتين');
+            }
+        };
+        
+        // تبديل عرض كلمة المرور
+        window.togglePassword = function(inputId) {
+            const input = document.getElementById(inputId);
+            const toggleBtn = input.parentNode.querySelector('.password-toggle i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                toggleBtn.className = 'bi bi-eye-slash';
+            } else {
+                input.type = 'password';
+                toggleBtn.className = 'bi bi-eye';
+            }
+        };
+        
+        // تنسيق واتساب
+        window.formatWhatsApp = function() {
+            const whatsappInput = document.getElementById('whatsapp_number');
+            let value = whatsappInput.value.replace(/\D/g, '');
+            
+            if (value.length > 10) {
+                value = value.substring(0, 10);
+            }
+            
+            whatsappInput.value = value;
+        };
+        
+        // تحديث ملخص المراجعة
+        function updateReviewSummary() {
+            document.getElementById('reviewUsername').textContent = 
+                document.getElementById('username').value || '-';
+            
+            const phone = document.getElementById('phone_number').value;
+            document.getElementById('reviewPhone').textContent = 
+                phone ? `+212 ${phone}` : '-';
+            
+            const citySelect = document.getElementById('city');
+            const cityText = citySelect.options[citySelect.selectedIndex]?.text || '-';
+            document.getElementById('reviewCity').textContent = cityText;
+            
+            document.getElementById('reviewEmail').textContent = 
+                document.getElementById('email').value || '-';
+            
+            const accountType = document.querySelector('input[name="account_type"]:checked');
+            document.getElementById('reviewAccountType').textContent = 
+                accountType?.value === 'business' ? 'متجر' : 'فرد';
+            
+            let strengthText = '-';
+            if (passwordStrength === 0) strengthText = 'غير محددة';
+            else if (passwordStrength === 1) strengthText = 'ضعيفة جداً';
+            else if (passwordStrength === 2) strengthText = 'ضعيفة';
+            else if (passwordStrength === 3) strengthText = 'متوسطة';
+            else if (passwordStrength === 4) strengthText = 'قوية';
+            
+            document.getElementById('reviewPasswordStrength').textContent = strengthText;
+        }
+        
+        // التعامل مع إرسال النموذج
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            if (!validateCurrentStep(4)) {
+                alert('يرجى التحقق من جميع الحقول المطلوبة');
+                return;
+            }
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.innerHTML;
+            
+            // عرض حالة التحميل
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> جاري إنشاء الحساب...';
+            
+            // محاكاة إرسال النموذج
+            setTimeout(() => {
+                // في التطبيق الحقيقي، سيتم إرسال النموذج إلى الخادم
+                // هنا سنقوم بإرسال النموذج فعلياً
+                e.target.submit();
+            }, 1500);
+        }
+        
+        // وظائف مساعدة للتحقق
+        function markInvalid(element, message) {
+            element.classList.remove('is-valid');
+            element.classList.add('is-invalid');
+            
+            // إضافة رسالة الخطأ
+            let feedback = element.parentNode.querySelector('.invalid-feedback');
+            if (!feedback) {
+                feedback = document.createElement('div');
+                feedback.className = 'invalid-feedback';
+                element.parentNode.appendChild(feedback);
+            }
+            feedback.textContent = message;
+        }
+        
+        function markValid(element) {
+            element.classList.remove('is-invalid');
+            element.classList.add('is-valid');
+            
+            // إزالة رسالة الخطأ
+            const feedback = element.parentNode.querySelector('.invalid-feedback');
+            if (feedback) {
+                feedback.remove();
+            }
+        }
+        
+        // تحديث العرض للمراجعة عند تغيير المدينة
+        document.getElementById('city').addEventListener('change', updateReviewSummary);
+        
+        // تحديث العرض للمراجعة عند تغيير نوع الحساب
+        document.querySelectorAll('input[name="account_type"]').forEach(radio => {
+            radio.addEventListener('change', updateReviewSummary);
+        });
+        
+        // تحديث العرض للمراجعة عند تغيير الاسم
+        document.getElementById('first_name').addEventListener('input', updateReviewSummary);
+        document.getElementById('last_name').addEventListener('input', updateReviewSummary);
+    });
+</script>
+{% endblock %}

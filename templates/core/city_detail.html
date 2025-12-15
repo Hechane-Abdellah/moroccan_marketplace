@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}منتجات {{ city.name_ar }} - السوق المغربي{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- City Header -->
+    <div class="city-header mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">الرئيسية</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'core:search' %}">المدن</a></li>
+                        <li class="breadcrumb-item active">{{ city.name_ar }}</li>
+                    </ol>
+                </nav>
+                
+                <div class="d-flex align-items-center mb-3">
+                    <div class="city-icon me-3">
+                        <i class="bi bi-geo-alt fs-1" style="color: var(--primary);"></i>
+                    </div>
+                    <div>
+                        <h1 class="h2 mb-1">{{ city.name_ar }}</h1>
+                        <p class="text-muted mb-0">{{ products.count }} منتج نشط</p>
+                    </div>
+                </div>
+                
+                <!-- City Stats -->
+                <div class="city-stats">
+                    <div class="row">
+                        <div class="col-4">
+                            <div class="stat">
+                                <div class="stat-number">{{ products.count }}</div>
+                                <div class="stat-label">منتج</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat">
+                                <div class="stat-number">{{ categories|length }}</div>
+                                <div class="stat-label">فئة</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat">
+                                <div class="stat-number">{{ latest_product.created_at|timesince }}</div>
+                                <div class="stat-label">آخر إضافة</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="{% url 'products:create' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-2"></i>أضف منتجاً
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Categories in this city -->
+    {% if categories %}
+    <div class="city-categories mb-5">
+        <h5 class="mb-3">الفئات في {{ city.name_ar }}</h5>
+        <div class="row g-2">
+            {% for cat in categories %}
+            <div class="col-3 col-md-2">
+                <a href="{% url 'core:search' %}?city={{ city.id }}&category={{ cat.id }}" class="city-category">
+                    <div class="category-icon">
+                        <i class="bi bi-{{ cat.icon|default:'tag' }}"></i>
+                    </div>
+                    <span class="category-name">{{ cat.name_ar|truncatechars:12 }}</span>
+                    <span class="product-count">{{ cat.product_count }}</span>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Products -->
+    <div class="city-products">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="mb-0">أحدث المنتجات في {{ city.name_ar }}</h5>
+            <a href="{% url 'core:search' %}?city={{ city.id }}" class="btn btn-link p-0">
+                عرض الكل <i class="bi bi-arrow-left"></i>
+            </a>
+        </div>
+        
+        {% if products %}
+        <div class="row g-3">
+            {% for product in products %}
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                {% include 'products/partials/product_card.html' with product=product %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox display-1 text-muted mb-4"></i>
+            <h4 class="mb-3">لا توجد منتجات في {{ city.name_ar }}</h4>
+            <p class="text-muted mb-4">كن أول من يعرض منتجاً في هذه المدينة</p>
+            <a href="{% url 'products:create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>أضف منتجاً
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .city-header {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+    
+    .city-icon {
+        width: 70px;
+        height: 70px;
+        background: #f8f9fa;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .city-stats .stat {
+        text-align: center;
+    }
+    
+    .city-stats .stat-number {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary);
+    }
+    
+    .city-stats .stat-label {
+        font-size: 0.9rem;
+        color: #666;
+    }
+    
+    .city-categories {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+    }
+    
+    .city-category {
+        display: block;
+        text-align: center;
+        padding: 1rem 0.5rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        text-decoration: none;
+        color: var(--dark);
+        transition: all 0.3s;
+        position: relative;
+    }
+    
+    .city-category:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateY(-3px);
+    }
+    
+    .city-category .category-icon {
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .city-category .category-name {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    
+    .city-category .product-count {
+        position: absolute;
+        top: 5px;
+        left: 5px;
+        background: var(--secondary);
+        color: white;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        font-size: 0.7rem;
+        line-height: 20px;
+    }
+    
+    @media (max-width: 768px) {
+        .city-header {
+            text-align: center;
+            padding: 1.5rem;
+        }
+        
+        .city-icon {
+            margin: 0 auto 1rem;
+        }
+        
+        .city-stats .col-4 {
+            margin-bottom: 1rem;
+        }
+        
+        .city-categories .col-3 {
+            width: 33.33%;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,384 @@
+{% extends 'base.html' %}
+
+{% block title %}سياسة الخصوصية - السوق المغربي{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold mb-3">سياسة الخصوصية</h1>
+        <p class="text-muted">آخر تحديث: {% now "d/m/Y" %}</p>
+        <div class="alert alert-info d-inline-block">
+            <i class="bi bi-shield-check me-2"></i>
+            نحن نحمي خصوصيتك ونلتزم بقانون حماية المعطيات الشخصية 09-08
+        </div>
+    </div>
+    
+    <!-- Quick Summary -->
+    <div class="privacy-summary mb-5">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="summary-card text-center p-4">
+                    <i class="bi bi-collection fs-1 mb-3" style="color: var(--primary);"></i>
+                    <h5>البيانات التي نجمعها</h5>
+                    <p class="text-muted small">المعلومات الأساسية اللازمة للخدمة</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="summary-card text-center p-4">
+                    <i class="bi bi-lock fs-1 mb-3" style="color: var(--primary);"></i>
+                    <h5>كيف نحمي بياناتك</h5>
+                    <p class="text-muted small">تقنيات تشفير متقدمة</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="summary-card text-center p-4">
+                    <i class="bi bi-eye-slash fs-1 mb-3" style="color: var(--primary);"></i>
+                    <h5>حقوقك</h5>
+                    <p class="text-muted small">الوصول والتعديل والحذف</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Content -->
+    <div class="privacy-content">
+        <!-- Introduction -->
+        <section class="mb-5">
+            <h2 class="mb-3">مقدمة</h2>
+            <p>
+                في السوق المغربي، نحترم خصوصيتك ونلتزم بحماية معلوماتك الشخصية. توضح سياسة الخصوصية هذه كيفية جمع واستخدام وحماية معلوماتك عند استخدام منصتنا.
+            </p>
+        </section>
+        
+        <!-- Data Collection -->
+        <section class="mb-5">
+            <h2 class="mb-3">1. المعلومات التي نجمعها</h2>
+            
+            <h5 class="mb-2">1.1 المعلومات التي تقدمها لنا:</h5>
+            <ul>
+                <li class="mb-2">الاسم الكامل ورقم الهاتف</li>
+                <li class="mb-2">البريد الإلكتروني</li>
+                <li class="mb-2">المعلومات الشخصية (اختياري)</li>
+                <li class="mb-2">محتوى إعلاناتك ورسائلك</li>
+                <li>وسائل الدفع (إذا تم استخدامها)</li>
+            </ul>
+            
+            <h5 class="mb-2 mt-4">1.2 المعلومات التي نجمعها تلقائياً:</h5>
+            <ul>
+                <li class="mb-2">عنوان IP والموقع الجغرافي</li>
+                <li class="mb-2">نوع الجهاز والمتصفح</li>
+                <li class="mb-2">سجل التصفح والتفاعلات</li>
+                <li>ملفات تعريف الارتباط (Cookies)</li>
+            </ul>
+            
+            <h5 class="mb-2 mt-4">1.3 معلومات من مصادر أخرى:</h5>
+            <p>
+                قد نتلقى معلومات عنك من مصادر أخرى مثل وسائل التواصل الاجتماعي إذا قمت بالتسجيل عبر هذه المنصات.
+            </p>
+        </section>
+        
+        <!-- Use of Data -->
+        <section class="mb-5">
+            <h2 class="mb-3">2. كيفية استخدام معلوماتك</h2>
+            
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>الغرض</th>
+                            <th>الوصف</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>تقديم الخدمات</td>
+                            <td>تشغيل المنصة والخدمات الأساسية</td>
+                        </tr>
+                        <tr>
+                            <td>تحسين الخدمة</td>
+                            <td>تحليل الاستخدام لتحسين تجربة المستخدم</td>
+                        </tr>
+                        <tr>
+                            <td>التواصل</td>
+                            <td>إرسال إشعارات ورسائل مهمة</td>
+                        </tr>
+                        <tr>
+                            <td>الأمان</td>
+                            <td>منع الاحتيال وحماية المستخدمين</td>
+                        </tr>
+                        <tr>
+                            <td>التسويق</td>
+                            <td>إرسال عروض وخدمات قد تهمك (بموافقتك)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <!-- Data Sharing -->
+        <section class="mb-5">
+            <h2 class="mb-3">3. مشاركة المعلومات</h2>
+            
+            <h5 class="mb-2">3.1 ما لا نشاركه:</h5>
+            <ul>
+                <li class="mb-2">لا نبيع معلوماتك الشخصية لأطراف ثالثة</li>
+                <li class="mb-2">لا نشارك رقم هاتفك دون موافقتك</li>
+            </ul>
+            
+            <h5 class="mb-2 mt-4">3.2 ما قد نشاركه:</h5>
+            <ul>
+                <li class="mb-2">مع مقدمي الخدمات (الاستضافة، الدفع)</li>
+                <li class="mb-2">للاستجابة للطلبات القانونية</li>
+                <li class="mb-2">لحماية حقوقنا ومستخدمينا</li>
+                <li>في حالة الاندماج أو البيع</li>
+            </ul>
+            
+            <div class="alert alert-warning mt-3">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                <strong>ملاحظة:</strong> معلومات المنتج التي تنشرها تكون مرئية للعامة على المنصة.
+            </div>
+        </section>
+        
+        <!-- Data Protection -->
+        <section class="mb-5">
+            <h2 class="mb-3">4. حماية البيانات</h2>
+            
+            <h5 class="mb-2">4.1 التدابير التقنية:</h5>
+            <ul>
+                <li class="mb-2">تشفير البيانات أثناء النقل (SSL)</li>
+                <li class="mb-2">جدران حماية ومراقبة مستمرة</li>
+                <li class="mb-2">نسخ احتياطية منتظمة</li>
+                <li>مراجعات أمنية دورية</li>
+            </ul>
+            
+            <h5 class="mb-2 mt-4">4.2 التدابير التنظيمية:</h5>
+            <ul>
+                <li class="mb-2">تدريب الموظفين على حماية البيانات</li>
+                <li class="mb-2">اتفاقيات السرية مع الشركاء</li>
+                <li>الوصول المحدود للبيانات الحساسة</li>
+            </ul>
+            
+            <div class="alert alert-success mt-3">
+                <i class="bi bi-shield-check me-2"></i>
+                نحن نلتزم بمعايير أمنية عالية لحماية بياناتك، ولكن لا يمكن ضمان الأمان المطلق على الإنترنت.
+            </div>
+        </section>
+        
+        <!-- Your Rights -->
+        <section class="mb-5">
+            <h2 class="mb-3">5. حقوقك</h2>
+            
+            <p class="mb-4">بموجب القانون المغربي 09-08، لديك الحق في:</p>
+            
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="right-card p-4">
+                        <i class="bi bi-eye fs-4 mb-3" style="color: var(--primary);"></i>
+                        <h5>حق الوصول</h5>
+                        <p class="text-muted small">طلب نسخة من بياناتك الشخصية</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="right-card p-4">
+                        <i class="bi bi-pencil fs-4 mb-3" style="color: var(--primary);"></i>
+                        <h5>حق التصحيح</h5>
+                        <p class="text-muted small">تصحيح بياناتك غير الدقيقة</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="right-card p-4">
+                        <i class="bi bi-trash fs-4 mb-3" style="color: var(--primary);"></i>
+                        <h5>حق الحذف</h5>
+                        <p class="text-muted small">طلب حذف بياناتك الشخصية</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="right-card p-4">
+                        <i class="bi bi-slash-circle fs-4 mb-3" style="color: var(--primary);"></i>
+                        <h5>حق الاعتراض</h5>
+                        <p class="text-muted small">الاعتراض على معالجة بياناتك</p>
+                    </div>
+                </div>
+            </div>
+            
+            <p class="mt-4">
+                لممارسة أي من هذه الحقوق، يرجى التواصل معنا عبر البريد الإلكتروني:
+                <a href="mailto:privacy@moroccan-market.ma" class="fw-bold">privacy@moroccan-market.ma</a>
+            </p>
+        </section>
+        
+        <!-- Cookies -->
+        <section class="mb-5">
+            <h2 class="mb-3">6. ملفات تعريف الارتباط (Cookies)</h2>
+            
+            <p class="mb-3">نستخدم ملفات تعريف الاركرة ل:</p>
+            <ul>
+                <li class="mb-2">تذكر تفضيلاتك</li>
+                <li class="mb-2">تحليل استخدام الموقع</li>
+                <li class="mb-2">تحسين تجربة التصفح</li>
+                <li>تخصيص الإعلانات</li>
+            </ul>
+            
+            <div class="alert alert-light mt-3">
+                <h6><i class="bi bi-cookie me-2"></i>إدارة ملفات تعريف الارتباط</h6>
+                <p class="mb-2">يمكنك التحكم في ملفات تعريف الارتباط عبر:</p>
+                <ul class="mb-0">
+                    <li>إعدادات المتصفح</li>
+                    <li>أدوات إدارة الخصوصية</li>
+                    <li>النافذة المنبثقة على موقعنا</li>
+                </ul>
+            </div>
+        </section>
+        
+        <!-- Children's Privacy -->
+        <section class="mb-5">
+            <h2 class="mb-3">7. خصوصية الأطفال</h2>
+            <p>
+                لا نجمع معلومات عن الأطفال دون سن 18 عاماً. إذا علمنا أننا جمعنا معلومات عن طفل دون السن القانوني، سنقوم بحذف هذه المعلومات فوراً.
+            </p>
+        </section>
+        
+        <!-- Changes -->
+        <section class="mb-5">
+            <h2 class="mb-3">8. التغييرات على سياسة الخصوصية</h2>
+            <p>
+                قد نقوم بتحديث سياسة الخصوصية هذه من وقت لآخر. سننشر أي تغييرات على هذه الصفحة ونخطر المستخدمين بالتغييرات الجوهرية.
+            </p>
+        </section>
+        
+        <!-- Contact -->
+        <section class="mb-5">
+            <h2 class="mb-3">9. التواصل معنا</h2>
+            <p class="mb-3">لأي أسئلة أو استفسارات حول سياسة الخصوصية:</p>
+            
+            <div class="contact-info">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="info-item">
+                            <i class="bi bi-envelope"></i>
+                            <div>
+                                <h6>البريد الإلكتروني</h6>
+                                <p>privacy@moroccan-market.ma</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="info-item">
+                            <i class="bi bi-clock"></i>
+                            <div>
+                                <h6>وقت الاستجابة</h6>
+                                <p>خلال 48 ساعة عمل</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Consent -->
+        <div class="consent-section p-4" style="background: #f8f9fa; border-radius: 10px;">
+            <h5 class="mb-3"><i class="bi bi-check-circle me-2"></i>الموافقة</h5>
+            <p class="mb-0">
+                باستخدامك لمنصة السوق المغربي، فإنك توافق على جمع واستخدام معلوماتك كما هو موضح في سياسة الخصوصية هذه.
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .privacy-summary .summary-card {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        transition: transform 0.3s;
+        height: 100%;
+    }
+    
+    .privacy-summary .summary-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .privacy-content h2 {
+        color: var(--primary);
+        font-weight: 700;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--secondary);
+        margin-bottom: 1.5rem;
+    }
+    
+    .privacy-content h5 {
+        color: var(--dark);
+        font-weight: 600;
+        margin-top: 1.5rem;
+    }
+    
+    .privacy-content ul {
+        padding-right: 1.5rem;
+    }
+    
+    .privacy-content li {
+        position: relative;
+        padding-right: 1rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .privacy-content li::before {
+        content: "•";
+        position: absolute;
+        right: 0;
+        color: var(--primary);
+        font-weight: bold;
+    }
+    
+    .table th {
+        background: var(--primary);
+        color: white;
+        font-weight: 600;
+    }
+    
+    .right-card {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        text-align: center;
+        height: 100%;
+    }
+    
+    .info-item {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+    }
+    
+    .info-item i {
+        font-size: 1.5rem;
+        color: var(--primary);
+        margin-left: 1rem;
+    }
+    
+    .info-item h6 {
+        margin-bottom: 0.25rem;
+        color: var(--primary);
+    }
+    
+    .info-item p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: #666;
+    }
+    
+    @media (max-width: 768px) {
+        .privacy-summary .col-md-4 {
+            margin-bottom: 1rem;
+        }
+        
+        .table-responsive {
+            font-size: 0.9rem;
+        }
+    }
+</style>
+{% endblock %}

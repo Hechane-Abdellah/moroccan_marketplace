@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}خطأ في الخادم - 500{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center py-5">
+        <div class="error-icon mb-4">
+            <i class="bi bi-exclamation-triangle" style="font-size: 5rem; color: var(--secondary);"></i>
+        </div>
+        <h1 class="display-1 fw-bold" style="color: var(--primary);">500</h1>
+        <h2 class="mb-3">خطأ في الخادم</h2>
+        <p class="lead text-muted mb-4">
+            حدث خطأ تقني. فريقنا يعمل على حل المشكلة.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a href="{% url 'core:home' %}" class="btn btn-primary btn-lg">
+                <i class="bi bi-house me-2"></i>العودة للرئيسية
+            </a>
+            <a href="{% url 'core:contact' %}" class="btn btn-outline-secondary btn-lg">
+                <i class="bi bi-headset me-2"></i>الإبلاغ عن المشكلة
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

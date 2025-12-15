@@ -1,0 +1,344 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}تسجيل الدخول - السوق المغربي{% endblock %}
+
+{% block content %}
+<div class="auth-container py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-5 col-md-8">
+                <!-- Auth Card -->
+                <div class="auth-card">
+                    <!-- Header -->
+                    <div class="auth-header text-center mb-4">
+                        <i class="bi bi-person-circle auth-icon"></i>
+                        <h2 class="auth-title">تسجيل الدخول</h2>
+                        <p class="auth-subtitle">مرحباً بعودتك! سجل دخولك للمتابعة</p>
+                    </div>
+                    
+                    <!-- Messages -->
+                    {% if messages %}
+                    <div class="auth-messages">
+                        {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Form -->
+                    <form method="post" action="{% url 'accounts:login' %}">
+                        {% csrf_token %}
+                        
+                        <!-- Username/Email -->
+                        <div class="form-group mb-3">
+                            <label for="username" class="form-label">
+                                <i class="bi bi-person me-1"></i>اسم المستخدم أو البريد الإلكتروني
+                            </label>
+                            <input type="text" 
+                                   class="form-control {% if form.username.errors %}is-invalid{% endif %}" 
+                                   id="username" 
+                                   name="username" 
+                                   value="{{ form.username.value|default:'' }}"
+                                   placeholder="أدخل اسم المستخدم أو البريد الإلكتروني"
+                                   required>
+                            {% if form.username.errors %}
+                            <div class="invalid-feedback">
+                                {{ form.username.errors.0 }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Password -->
+                        <div class="form-group mb-3">
+                            <label for="password" class="form-label">
+                                <i class="bi bi-lock me-1"></i>كلمة المرور
+                            </label>
+                            <div class="password-input">
+                                <input type="password" 
+                                       class="form-control {% if form.password.errors %}is-invalid{% endif %}" 
+                                       id="password" 
+                                       name="password" 
+                                       placeholder="أدخل كلمة المرور"
+                                       required>
+                                <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            {% if form.password.errors %}
+                            <div class="invalid-feedback">
+                                {{ form.password.errors.0 }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Remember & Forgot -->
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="remember" name="remember">
+                                <label class="form-check-label" for="remember">تذكرني</label>
+                            </div>
+                            <a href="#" class="text-decoration-none forgot-password">نسيت كلمة المرور؟</a>
+                        </div>
+                        
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-primary w-100 auth-btn">
+                            <i class="bi bi-box-arrow-in-left me-2"></i>تسجيل الدخول
+                        </button>
+                        
+                        <!-- Hidden next parameter -->
+                        {% if request.GET.next %}
+                        <input type="hidden" name="next" value="{{ request.GET.next }}">
+                        {% endif %}
+                    </form>
+                    
+                    <!-- Divider -->
+                    <div class="auth-divider my-4">
+                        <span>أو</span>
+                    </div>
+                    
+                    <!-- Social Login -->
+                    <div class="social-login mb-4">
+                        <button type="button" class="btn btn-outline-primary w-100 mb-2">
+                            <i class="bi bi-google me-2"></i>المتابعة بحساب Google
+                        </button>
+                        <button type="button" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-facebook me-2"></i>المتابعة بحساب Facebook
+                        </button>
+                    </div>
+                    
+                    <!-- Register Link -->
+                    <div class="auth-footer text-center">
+                        <p class="mb-0">
+                            ليس لديك حساب؟ 
+                            <a href="{% url 'accounts:register' %}" class="fw-bold">سجل الآن مجاناً</a>
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Guest Option -->
+                <div class="guest-option text-center mt-4">
+                    <p class="text-muted mb-2">يمكنك تصفح المنتجات بدون تسجيل</p>
+                    <a href="{% url 'core:home' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-eye me-2"></i>التصفح كزائر
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .auth-container {
+        min-height: calc(100vh - 200px);
+        display: flex;
+        align-items: center;
+    }
+    
+    .auth-card {
+        background: white;
+        padding: 2.5rem;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .auth-header {
+        padding-bottom: 1.5rem;
+        border-bottom: 2px solid #f8f9fa;
+    }
+    
+    .auth-icon {
+        font-size: 3rem;
+        color: var(--primary);
+        margin-bottom: 1rem;
+    }
+    
+    .auth-title {
+        color: var(--primary);
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .auth-subtitle {
+        color: #666;
+        font-size: 0.9rem;
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+    }
+    
+    .password-input {
+        position: relative;
+    }
+    
+    .password-toggle {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #666;
+        cursor: pointer;
+    }
+    
+    .password-toggle:hover {
+        color: var(--primary);
+    }
+    
+    .auth-btn {
+        padding: 0.75rem;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+    
+    .auth-divider {
+        position: relative;
+        text-align: center;
+    }
+    
+    .auth-divider::before {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 50%;
+        width: 45%;
+        height: 1px;
+        background: #dee2e6;
+    }
+    
+    .auth-divider::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        width: 45%;
+        height: 1px;
+        background: #dee2e6;
+    }
+    
+    .auth-divider span {
+        background: white;
+        padding: 0 1rem;
+        color: #666;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .forgot-password {
+        color: var(--primary);
+        font-size: 0.9rem;
+    }
+    
+    .forgot-password:hover {
+        text-decoration: underline;
+    }
+    
+    .social-login .btn {
+        padding: 0.75rem;
+    }
+    
+    .guest-option {
+        padding: 1.5rem;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+    
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+        .auth-card {
+            padding: 2rem;
+            margin: 0 1rem;
+        }
+        
+        .auth-icon {
+            font-size: 2.5rem;
+        }
+        
+        .auth-title {
+            font-size: 1.5rem;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .auth-card {
+            padding: 1.5rem;
+        }
+        
+        .d-flex {
+            flex-direction: column;
+            gap: 1rem;
+            text-align: center;
+        }
+        
+        .forgot-password {
+            margin-top: 0.5rem;
+        }
+    }
+</style>
+
+<script>
+    // Toggle password visibility
+    function togglePassword(inputId) {
+        const input = document.getElementById(inputId);
+        const toggle = input.nextElementSibling.querySelector('i');
+        
+        if (input.type === 'password') {
+            input.type = 'text';
+            toggle.classList.remove('bi-eye');
+            toggle.classList.add('bi-eye-slash');
+        } else {
+            input.type = 'password';
+            toggle.classList.remove('bi-eye-slash');
+            toggle.classList.add('bi-eye');
+        }
+    }
+    
+    // Auto focus on first input
+    document.addEventListener('DOMContentLoaded', function() {
+        const firstInput = document.querySelector('input[type="text"], input[type="email"]');
+        if (firstInput) {
+            firstInput.focus();
+        }
+    });
+    
+    // Form validation
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        const username = document.getElementById('username');
+        const password = document.getElementById('password');
+        
+        if (!username.value.trim()) {
+            e.preventDefault();
+            username.classList.add('is-invalid');
+            username.focus();
+            return false;
+        }
+        
+        if (!password.value.trim()) {
+            e.preventDefault();
+            password.classList.add('is-invalid');
+            password.focus();
+            return false;
+        }
+    });
+    
+    // Clear validation on input
+    document.querySelectorAll('input').forEach(input => {
+        input.addEventListener('input', function() {
+            this.classList.remove('is-invalid');
+        });
+    });
+</script>
+{% endblock %}

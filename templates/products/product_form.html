@@ -1,0 +1,1304 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ action }} منتج - السوق المغربي{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'products:list' %}">المنتجات</a></li>
+<li class="breadcrumb-item"><a href="{% url 'products:my_products' %}">منتجاتي</a></li>
+<li class="breadcrumb-item active" aria-current="page">{{ action }} منتج</li>
+{% endblock %}
+
+{% block content %}
+<div class="product-form-page">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <!-- Form Header -->
+                <div class="form-header text-center mb-5">
+                    {% if action == 'إضافة' %}
+                    <i class="bi bi-plus-circle display-4 text-primary mb-3"></i>
+                    {% else %}
+                    <i class="bi bi-pen display-4 text-primary mb-3"></i>
+                    {% endif %}
+                    <h1 class="mb-3">{{ action }} منتج</h1>
+                    <p class="lead text-muted">
+                        {% if action == 'إضافة' %}
+                        املأ المعلومات أدناه لإضافة منتج جديد
+                        {% else %}
+                        املأ المعلومات أدناه لتعديل المنتج
+                        {% endif %}
+                    </p>
+                </div>
+
+                <!-- Progress Steps -->
+                <div class="progress-steps mb-5">
+                    <div class="steps">
+                        <div class="step active" data-step="1">
+                            <div class="step-circle">1</div>
+                            <div class="step-label">معلومات المنتج</div>
+                        </div>
+                        <div class="step" data-step="2">
+                            <div class="step-circle">2</div>
+                            <div class="step-label">السعر والفئة</div>
+                        </div>
+                        <div class="step" data-step="3">
+                            <div class="step-circle">3</div>
+                            <div class="step-label">الصور</div>
+                        </div>
+                        <div class="step" data-step="4">
+                            <div class="step-circle">4</div>
+                            <div class="step-label">المراجعة</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Form -->
+                <form method="POST" enctype="multipart/form-data" id="productForm" novalidate>
+                    {% csrf_token %}
+                    
+                    <!-- Step 1: Product Info -->
+                    <div class="form-step active" id="step1">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-info-circle me-2"></i> معلومات المنتج الأساسية
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <!-- Title -->
+                                <div class="mb-4">
+                                    <label for="{{ form.title.id_for_label }}" class="form-label fw-bold">
+                                        <i class="bi bi-card-heading me-2"></i> عنوان المنتج *
+                                    </label>
+                                    {{ form.title }}
+                                    <div class="form-text">
+                                        اختر عنواناً واضحاً وجذاباً يصف منتجك بشكل مختصر
+                                    </div>
+                                    {% if form.title.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.title.errors %}
+                                        {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Description -->
+                                <div class="mb-4">
+                                    <label for="{{ form.description.id_for_label }}" class="form-label fw-bold">
+                                        <i class="bi bi-text-paragraph me-2"></i> وصف المنتج *
+                                    </label>
+                                    {{ form.description }}
+                                    <div class="form-text">
+                                        صف منتجك بدقة، أذكر الحالة والمواصفات والمميزات
+                                    </div>
+                                    {% if form.description.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.description.errors %}
+                                        {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <!-- Description Counter -->
+                                    <div class="description-counter mt-2">
+                                        <small class="text-muted">
+                                            <span id="charCount">0</span> / 5000 حرف
+                                        </small>
+                                    </div>
+                                </div>
+
+                                <!-- Description Tips -->
+                                <div class="alert alert-info">
+                                    <h6><i class="bi bi-lightbulb me-2"></i> نصائح للوصف:</h6>
+                                    <ul class="mb-0">
+                                        <li>اذكر حالة المنتج (جديد، مستعمل، ممتاز)</li>
+                                        <li>اذكر العلامة التجارية والموديل إن وجد</li>
+                                        <li>اذكر جميع العيوب والمشاكل</li>
+                                        <li>أضف معلومات عن الضمان إن وجد</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <button type="button" class="btn btn-primary next-step" data-next="2">
+                                    التالي <i class="bi bi-arrow-left ms-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Price & Category -->
+                    <div class="form-step" id="step2">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="bi bi-tags me-2"></i> السعر والفئة
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <!-- Price -->
+                                    <div class="col-md-6 mb-4">
+                                        <label for="{{ form.price.id_for_label }}" class="form-label fw-bold">
+                                            <i class="bi bi-currency-exchange me-2"></i> السعر (درهم) *
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">درهم</span>
+                                            {{ form.price }}
+                                        </div>
+                                        <div class="form-text">
+                                        السعر النهائي الذي تريد بيعه به
+                                        </div>
+                                        {% if form.price.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.price.errors %}
+                                            {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                        {% endif %}
+                                        
+                                        <!-- Price Suggestions -->
+                                        <div class="price-suggestions mt-3">
+                                            <h6 class="mb-2">اقتراحات سريعة:</h6>
+                                            <div class="d-flex flex-wrap gap-2">
+                                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setPrice(50)">50</button>
+                                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setPrice(100)">100</button>
+                                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setPrice(200)">200</button>
+                                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setPrice(500)">500</button>
+                                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="setPrice(1000)">1000</button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Category -->
+                                    <div class="col-md-6 mb-4">
+                                        <label for="{{ form.category.id_for_label }}" class="form-label fw-bold">
+                                            <i class="bi bi-grid me-2"></i> الفئة *
+                                        </label>
+                                        {{ form.category }}
+                                        <div class="form-text">
+                                        اختر الفئة المناسبة لسهولة الوصول
+                                        </div>
+                                        {% if form.category.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.category.errors %}
+                                        {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- City -->
+                                <div class="col-md-6 mb-4">
+                                    <label for="{{ form.city.id_for_label }}" class="form-label fw-bold">
+                                        <i class="bi bi-geo-alt me-2"></i> المدينة *
+                                    </label>
+                                    {{ form.city }}
+                                    <div class="form-text">
+                                    المدينة التي يتواجد فيها المنتج
+                                    </div>
+                                    {% if form.city.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.city.errors %}
+                                        {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Status -->
+                                <div class="col-md-6 mb-4">
+                                    <label for="{{ form.status.id_for_label }}" class="form-label fw-bold">
+                                        <i class="bi bi-circle me-2"></i> الحالة *
+                                    </label>
+                                    {{ form.status }}
+                                    <div class="form-text">
+                                    حالة المنتج الحالية
+                                    </div>
+                                    {% if form.status.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.status.errors %}
+                                        {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Pricing Tips -->
+                            <div class="alert alert-warning">
+                                <h6><i class="bi bi-cash-coin me-2"></i> نصائح التسعير:</h6>
+                                <ul class="mb-0">
+                                    <li>ابحث عن أسعار المنتجات المشابهة</li>
+                                    <li>حدد سعراً معقولاً يتناسب مع الحالة</li>
+                                    <li>اترك هامشاً للمساومة إذا رغبت</li>
+                                    <li>أضف "سعر قابل للتفاوض" في الوصف إذا أردت</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <div class="d-flex justify-content-between">
+                                <button type="button" class="btn btn-outline-secondary prev-step" data-prev="1">
+                                    <i class="bi bi-arrow-right me-2"></i> السابق
+                                </button>
+                                <button type="button" class="btn btn-primary next-step" data-next="3">
+                                    التالي <i class="bi bi-arrow-left ms-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Images -->
+                <div class="form-step" id="step3">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="bi bi-images me-2"></i> صور المنتج
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <!-- Main Image -->
+                                <div class="col-md-6 mb-4">
+                                    <div class="image-upload-card">
+                                        <h6 class="mb-3">الصورة الرئيسية *</h6>
+                                        <div class="image-preview" id="mainImagePreview">
+                                            {% if product and product.main_image %}
+                                            <img src="{{ product.main_image.url }}" alt="الصورة الرئيسية">
+                                            {% else %}
+                                            <div class="image-placeholder">
+                                                <i class="bi bi-camera"></i>
+                                                <p>اضغط لاختيار صورة</p>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                        {{ form.main_image }}
+                                        <div class="form-text mt-2">
+                                        أفضل صورة للمنتج (ستظهر كصورة رئيسية)
+                                        </div>
+                                        {% if form.main_image.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.main_image.errors %}
+                                            {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <!-- Additional Images -->
+                                <div class="col-md-6">
+                                    <h6 class="mb-3">صور إضافية (اختياري)</h6>
+                                    <p class="text-muted mb-4">أضف صوراً إضافية من زوايا مختلفة للمنتج</p>
+                                    
+                                    <div class="row g-3">
+                                        <!-- Image 2 -->
+                                        <div class="col-6">
+                                            <div class="image-upload-card small">
+                                                <div class="image-preview" id="image2Preview">
+                                                    {% if product and product.image2 %}
+                                                    <img src="{{ product.image2.url }}" alt="صورة 2">
+                                                    {% else %}
+                                                    <div class="image-placeholder">
+                                                        <i class="bi bi-plus"></i>
+                                                    </div>
+                                                    {% endif %}
+                                                </div>
+                                                {{ form.image2 }}
+                                            </div>
+                                        </div>
+
+                                        <!-- Image 3 -->
+                                        <div class="col-6">
+                                            <div class="image-upload-card small">
+                                                <div class="image-preview" id="image3Preview">
+                                                    {% if product and product.image3 %}
+                                                    <img src="{{ product.image3.url }}" alt="صورة 3">
+                                                    {% else %}
+                                                    <div class="image-placeholder">
+                                                        <i class="bi bi-plus"></i>
+                                                    </div>
+                                                    {% endif %}
+                                                </div>
+                                                {{ form.image3 }}
+                                            </div>
+                                        </div>
+
+                                        <!-- Image 4 -->
+                                        <div class="col-6">
+                                            <div class="image-upload-card small">
+                                                <div class="image-preview" id="image4Preview">
+                                                    {% if product and product.image4 %}
+                                                    <img src="{{ product.image4.url }}" alt="صورة 4">
+                                                    {% else %}
+                                                    <div class="image-placeholder">
+                                                        <i class="bi bi-plus"></i>
+                                                    </div>
+                                                    {% endif %}
+                                                </div>
+                                                {{ form.image4 }}
+                                            </div>
+                                        </div>
+
+                                        <!-- Image Tips -->
+                                        <div class="col-6">
+                                            <div class="image-tips">
+                                                <h6>نصائح الصور:</h6>
+                                                <ul>
+                                                    <li>صور واضحة وجيدة الإضاءة</li>
+                                                    <li>صور من زوايا مختلفة</li>
+                                                    <li>تجنب الصور الضبابية</li>
+                                                    <li>أظهر العيوب بوضوح</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Image Requirements -->
+                            <div class="alert alert-info mt-4">
+                                <h6><i class="bi bi-info-circle me-2"></i> متطلبات الصور:</h6>
+                                <ul class="mb-0">
+                                    <li>الحد الأقصى لحجم الصورة: 5MB</li>
+                                    <li>الصيغ المدعومة: JPG, PNG, GIF</li>
+                                    <li>يُفضل الصور ذات الخلفية البيضاء</li>
+                                    <li>الصورة الرئيسية ضرورية لنشر الإعلان</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <div class="d-flex justify-content-between">
+                                <button type="button" class="btn btn-outline-secondary prev-step" data-prev="2">
+                                    <i class="bi bi-arrow-right me-2"></i> السابق
+                                </button>
+                                <button type="button" class="btn btn-primary next-step" data-next="4">
+                                    التالي <i class="bi bi-arrow-left ms-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Review -->
+                <div class="form-step" id="step4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="bi bi-check-circle me-2"></i> مراجعة المعلومات
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- Review Summary -->
+                            <div class="review-summary mb-5">
+                                <h6 class="mb-4">ملخص المعلومات:</h6>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="review-item mb-3">
+                                            <strong>العنوان:</strong>
+                                            <p id="reviewTitle" class="mb-0">{{ form.title.value|default:"-" }}</p>
+                                        </div>
+                                        <div class="review-item mb-3">
+                                            <strong>السعر:</strong>
+                                            <p id="reviewPrice" class="mb-0">{{ form.price.value|default:"-" }} درهم</p>
+                                        </div>
+                                        <div class="review-item mb-3">
+                                            <strong>الفئة:</strong>
+                                            <p id="reviewCategory" class="mb-0">-</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="review-item mb-3">
+                                            <strong>المدينة:</strong>
+                                            <p id="reviewCity" class="mb-0">-</p>
+                                        </div>
+                                        <div class="review-item mb-3">
+                                            <strong>الحالة:</strong>
+                                            <p id="reviewStatus" class="mb-0">-</p>
+                                        </div>
+                                        <div class="review-item mb-3">
+                                            <strong>عدد الصور:</strong>
+                                            <p id="reviewImages" class="mb-0">0</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Description Preview -->
+                                <div class="review-item">
+                                    <strong>الوصف:</strong>
+                                    <div class="description-preview mt-2" id="reviewDescription">
+                                        {{ form.description.value|default:"-"|linebreaks }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Terms & Conditions -->
+                            <div class="terms-agreement mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="termsAgreement" required>
+                                    <label class="form-check-label" for="termsAgreement">
+                                        أوافق على 
+                                        <a href="{% url 'core:terms' %}" target="_blank">شروط الاستخدام</a>
+                                        و
+                                        <a href="{% url 'core:privacy' %}" target="_blank">سياسة الخصوصية</a>
+                                        للمنصة
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Final Notes -->
+                            <div class="alert alert-success">
+                                <h6><i class="bi bi-lightbulb me-2"></i> ملاحظات مهمة:</h6>
+                                <ul class="mb-0">
+                                    <li>سيتم مراجعة الإعلان قبل النشر</li>
+                                    <li>يمكنك تعديل الإعلان في أي وقت</li>
+                                    <li>تأكد من دقة جميع المعلومات</li>
+                                    <li>الصور الحقيقية تزيد من فرص البيع</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <div class="d-flex justify-content-between">
+                                <button type="button" class="btn btn-outline-secondary prev-step" data-prev="3">
+                                    <i class="bi bi-arrow-right me-2"></i> السابق
+                                </button>
+                                <button type="submit" class="btn btn-success" id="submitBtn">
+                                    <i class="bi bi-check-lg me-2"></i> {{ action }} المنتج
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+            
+            <!-- Help Section -->
+            <div class="help-section mt-5">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-question-circle me-2"></i> مساعدة
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="help-item text-center">
+                                    <i class="bi bi-telephone display-6 text-primary mb-3"></i>
+                                    <h6>الدعم الفني</h6>
+                                    <p class="text-muted small">+212 XXX-XXXXXX</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="help-item text-center">
+                                    <i class="bi bi-envelope display-6 text-primary mb-3"></i>
+                                    <h6>البريد الإلكتروني</h6>
+                                    <p class="text-muted small">support@moroccan-market.ma</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="help-item text-center">
+                                    <i class="bi bi-chat-dots display-6 text-primary mb-3"></i>
+                                    <h6>الدردشة المباشرة</h6>
+                                    <p class="text-muted small">متاحة 24/7</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<style>
+    .product-form-page {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+    }
+    
+    /* Form Header */
+    .form-header {
+        padding: 2rem;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    
+    /* Progress Steps */
+    .progress-steps {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    
+    .steps {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+    }
+    
+    .steps::before {
+        content: '';
+        position: absolute;
+        top: 25px;
+        right: 50px;
+        left: 50px;
+        height: 2px;
+        background: #dee2e6;
+        z-index: 1;
+    }
+    
+    .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        z-index: 2;
+        flex: 1;
+    }
+    
+    .step.active .step-circle {
+        background: var(--primary-color);
+        color: white;
+        border-color: var(--primary-color);
+        transform: scale(1.1);
+    }
+    
+    .step-circle {
+        width: 50px;
+        height: 50px;
+        border: 2px solid #dee2e6;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        background: white;
+        margin-bottom: 0.5rem;
+        transition: all 0.3s;
+    }
+    
+    .step-label {
+        font-size: 0.9rem;
+        color: #666;
+        font-weight: 600;
+    }
+    
+    .step.active .step-label {
+        color: var(--primary-color);
+    }
+    
+    /* Form Steps */
+    .form-step {
+        display: none;
+        animation: fadeIn 0.5s ease;
+    }
+    
+    .form-step.active {
+        display: block;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Form Cards */
+    .card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        margin-bottom: 1.5rem;
+    }
+    
+    .card-header {
+        background: rgba(44, 62, 80, 0.05);
+        border-bottom: 1px solid #f0f0f0;
+        padding: 1.5rem;
+    }
+    
+    .card-body {
+        padding: 2rem;
+    }
+    
+    .card-footer {
+        background: transparent;
+        border-top: 1px solid #f0f0f0;
+        padding: 1.5rem;
+    }
+    
+    /* Form Elements */
+    .form-label {
+        color: var(--dark-color);
+        margin-bottom: 0.5rem;
+    }
+    
+    .form-control, .form-select {
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        transition: all 0.3s;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.25rem rgba(44, 62, 80, 0.25);
+    }
+    
+    textarea.form-control {
+        min-height: 150px;
+        resize: vertical;
+    }
+    
+    /* Description Counter */
+    .description-counter {
+        text-align: left;
+    }
+    
+    /* Image Upload */
+    .image-upload-card {
+        border: 2px dashed #dee2e6;
+        border-radius: 10px;
+        padding: 1rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .image-upload-card:hover {
+        border-color: var(--primary-color);
+        background: rgba(44, 62, 80, 0.05);
+    }
+    
+    .image-upload-card.small {
+        padding: 0.5rem;
+    }
+    
+    .image-preview {
+        width: 100%;
+        height: 200px;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #f8f9fa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+    }
+    
+    .image-upload-card.small .image-preview {
+        height: 100px;
+    }
+    
+    .image-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .image-placeholder {
+        color: #666;
+    }
+    
+    .image-placeholder i {
+        font-size: 3rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .image-upload-card.small .image-placeholder i {
+        font-size: 1.5rem;
+    }
+    
+    /* Image Tips */
+    .image-tips {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 8px;
+        height: 100%;
+    }
+    
+    .image-tips ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        font-size: 0.9rem;
+    }
+    
+    .image-tips li {
+        padding: 0.25rem 0;
+        color: #666;
+    }
+    
+    /* Review Section */
+    .review-item {
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+    }
+    
+    .review-item strong {
+        color: var(--primary-color);
+        display: block;
+        margin-bottom: 0.5rem;
+    }
+    
+    .description-preview {
+        background: white;
+        padding: 1rem;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+        max-height: 200px;
+        overflow-y: auto;
+        font-size: 0.9rem;
+    }
+    
+    /* Price Suggestions */
+    .price-suggestions .btn {
+        border-radius: 20px;
+        padding: 0.25rem 1rem;
+    }
+    
+    /* Help Section */
+    .help-item {
+        padding: 1rem;
+    }
+    
+    .help-item i {
+        color: var(--primary-color);
+    }
+    
+    /* Buttons */
+    .btn {
+        padding: 0.75rem 2rem;
+        font-weight: 600;
+        border-radius: 10px;
+        transition: all 0.3s;
+    }
+    
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    /* Alerts */
+    .alert {
+        border: none;
+        border-radius: 10px;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .form-header {
+            padding: 1.5rem;
+        }
+        
+        .card-body, .card-footer {
+            padding: 1.5rem;
+        }
+        
+        .steps::before {
+            right: 40px;
+            left: 40px;
+        }
+        
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            font-size: 0.9rem;
+        }
+        
+        .step-label {
+            font-size: 0.8rem;
+        }
+        
+        .image-preview {
+            height: 150px;
+        }
+        
+        .image-upload-card.small .image-preview {
+            height: 80px;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .steps::before {
+            display: none;
+        }
+        
+        .steps {
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .step {
+            flex-direction: row;
+            justify-content: flex-start;
+            gap: 1rem;
+        }
+        
+        .step-circle {
+            margin-bottom: 0;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // متغيرات
+        let currentStep = 1;
+        const totalSteps = 4;
+        
+        // تهيئة
+        initializeForm();
+        
+        function initializeForm() {
+            // إعداد المستمعين للأزرار
+            document.querySelectorAll('.next-step').forEach(button => {
+                button.addEventListener('click', handleNextStep);
+            });
+            
+            document.querySelectorAll('.prev-step').forEach(button => {
+                button.addEventListener('click', handlePrevStep);
+            });
+            
+            // تحديث عرض المراجعة
+            updateReviewSummary();
+            
+            // إعداد عداد الأحرف
+            setupCharCounter();
+            
+            // إعداد رفع الصور
+            setupImageUploads();
+            
+            // إعداد التقديم النهائي
+            setupFormSubmission();
+            
+            // تحديث الفئات والمدن في العرض
+            updateCategoryAndCityDisplay();
+        }
+        
+        // التعامل مع التالي
+        function handleNextStep(e) {
+            e.preventDefault();
+            const nextStep = parseInt(e.target.dataset.next);
+            
+            if (validateCurrentStep(currentStep)) {
+                goToStep(nextStep);
+            }
+        }
+        
+        // التعامل مع السابق
+        function handlePrevStep(e) {
+            e.preventDefault();
+            const prevStep = parseInt(e.target.dataset.prev);
+            goToStep(prevStep);
+        }
+        
+        // الانتقال إلى خطوة
+        function goToStep(stepNumber) {
+            // إخفاء الخطوة الحالية
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            document.querySelector(`.step[data-step="${currentStep}"]`).classList.remove('active');
+            
+            // عرض الخطوة الجديدة
+            document.getElementById(`step${stepNumber}`).classList.add('active');
+            document.querySelector(`.step[data-step="${stepNumber}"]`).classList.add('active');
+            
+            // تحديث حالة الخطوات المكتملة
+            for (let i = 1; i < stepNumber; i++) {
+                document.querySelector(`.step[data-step="${i}"]`).classList.add('completed');
+            }
+            
+            // تحديث المتغير الحالي
+            currentStep = stepNumber;
+            
+            // تحديث العرض للمراجعة في الخطوة الأخيرة
+            if (stepNumber === 4) {
+                updateReviewSummary();
+            }
+        }
+        
+        // التحقق من صحة الخطوة
+        function validateCurrentStep(step) {
+            let isValid = true;
+            
+            switch(step) {
+                case 1:
+                    isValid = validateStep1();
+                    break;
+                case 2:
+                    isValid = validateStep2();
+                    break;
+                case 3:
+                    isValid = validateStep3();
+                    break;
+            }
+            
+            if (!isValid) {
+                showStepError(step);
+            }
+            
+            return isValid;
+        }
+        
+        // التحقق من الخطوة 1
+        function validateStep1() {
+            let isValid = true;
+            const title = document.getElementById('id_title');
+            const description = document.getElementById('id_description');
+            
+            // التحقق من العنوان
+            if (!title.value.trim()) {
+                markInvalid(title, 'العنوان مطلوب');
+                isValid = false;
+            } else if (title.value.trim().length < 10) {
+                markInvalid(title, 'العنوان يجب أن يكون 10 أحرف على الأقل');
+                isValid = false;
+            } else {
+                markValid(title);
+            }
+            
+            // التحقق من الوصف
+            if (!description.value.trim()) {
+                markInvalid(description, 'الوصف مطلوب');
+                isValid = false;
+            } else if (description.value.trim().length < 30) {
+                markInvalid(description, 'الوصف يجب أن يكون 30 حرفاً على الأقل');
+                isValid = false;
+            } else {
+                markValid(description);
+            }
+            
+            return isValid;
+        }
+        
+        // التحقق من الخطوة 2
+        function validateStep2() {
+            let isValid = true;
+            const price = document.getElementById('id_price');
+            const category = document.getElementById('id_category');
+            const city = document.getElementById('id_city');
+            
+            // التحقق من السعر
+            if (!price.value.trim()) {
+                markInvalid(price, 'السعر مطلوب');
+                isValid = false;
+            } else if (parseFloat(price.value) <= 0) {
+                markInvalid(price, 'السعر يجب أن يكون أكبر من صفر');
+                isValid = false;
+            } else {
+                markValid(price);
+            }
+            
+            // التحقق من الفئة
+            if (!category.value) {
+                markInvalid(category, 'الفئة مطلوبة');
+                isValid = false;
+            } else {
+                markValid(category);
+            }
+            
+            // التحقق من المدينة
+            if (!city.value) {
+                markInvalid(city, 'المدينة مطلوبة');
+                isValid = false;
+            } else {
+                markValid(city);
+            }
+            
+            return isValid;
+        }
+        
+        // التحقق من الخطوة 3
+        function validateStep3() {
+            let isValid = true;
+            const mainImage = document.getElementById('id_main_image');
+            const mainImagePreview = document.getElementById('mainImagePreview');
+            
+            // التحقق من الصورة الرئيسية (فقط عند الإضافة)
+            const isAdding = '{{ action }}' === 'إضافة';
+            const hasImage = mainImage.files.length > 0 || mainImage.value || 
+                           (mainImagePreview.querySelector('img') && !mainImagePreview.querySelector('.image-placeholder'));
+            
+            if (isAdding && !hasImage) {
+                alert('الصورة الرئيسية مطلوبة');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+        
+        // عرض خطأ في الخطوة
+        function showStepError(step) {
+            const stepElement = document.getElementById(`step${step}`);
+            stepElement.classList.add('shake-animation');
+            
+            setTimeout(() => {
+                stepElement.classList.remove('shake-animation');
+            }, 500);
+        }
+        
+        // إضافة تأثير الهزة
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+                20%, 40%, 60%, 80% { transform: translateX(10px); }
+            }
+            .shake-animation {
+                animation: shake 0.5s;
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // إعداد عداد الأحرف
+        function setupCharCounter() {
+            const description = document.getElementById('id_description');
+            const charCount = document.getElementById('charCount');
+            
+            if (description && charCount) {
+                // تحديث العداد عند التحميل
+                charCount.textContent = description.value.length;
+                
+                // تحديث العداد أثناء الكتابة
+                description.addEventListener('input', function() {
+                    charCount.textContent = this.value.length;
+                    
+                    // تغيير اللون عند الوصول للحد الأقصى
+                    if (this.value.length > 5000) {
+                        charCount.classList.add('text-danger');
+                        this.value = this.value.substring(0, 5000);
+                    } else {
+                        charCount.classList.remove('text-danger');
+                    }
+                });
+            }
+        }
+        
+        // إعداد رفع الصور
+        function setupImageUploads() {
+            // الصورة الرئيسية
+            const mainImageInput = document.getElementById('id_main_image');
+            const mainImagePreview = document.getElementById('mainImagePreview');
+            
+            if (mainImageInput && mainImagePreview) {
+                mainImagePreview.addEventListener('click', () => mainImageInput.click());
+                mainImageInput.addEventListener('change', handleImageUpload.bind(null, mainImageInput, mainImagePreview));
+            }
+            
+            // الصور الإضافية
+            ['image2', 'image3', 'image4'].forEach(imageName => {
+                const input = document.getElementById(`id_${imageName}`);
+                const preview = document.getElementById(`${imageName}Preview`);
+                
+                if (input && preview) {
+                    preview.addEventListener('click', () => input.click());
+                    input.addEventListener('change', handleImageUpload.bind(null, input, preview));
+                }
+            });
+        }
+        
+        // التعامل مع رفع الصور
+        function handleImageUpload(input, preview, e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            // التحقق من حجم الملف
+            const maxSize = 5 * 1024 * 1024; // 5MB
+            if (file.size > maxSize) {
+                alert('حجم الملف يجب أن لا يتجاوز 5MB');
+                input.value = '';
+                return;
+            }
+            
+            // التحقق من نوع الملف
+            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+            if (!allowedTypes.includes(file.type)) {
+                alert('الرجاء اختيار صورة بصيغة JPG, PNG أو GIF فقط');
+                input.value = '';
+                return;
+            }
+            
+            // عرض المعاينة
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = preview.querySelector('img');
+                const placeholder = preview.querySelector('.image-placeholder');
+                
+                if (placeholder) {
+                    placeholder.style.display = 'none';
+                }
+                
+                if (!img) {
+                    const newImg = document.createElement('img');
+                    newImg.alt = 'معاينة الصورة';
+                    preview.appendChild(newImg);
+                }
+                
+                preview.querySelector('img').src = e.target.result;
+                preview.querySelector('img').style.width = '100%';
+                preview.querySelector('img').style.height = '100%';
+                preview.querySelector('img').style.objectFit = 'cover';
+            };
+            
+            reader.readAsDataURL(file);
+            
+            // تحديث العرض للمراجعة
+            updateReviewSummary();
+        }
+        
+        // تحديث عرض المراجعة
+        function updateReviewSummary() {
+            // العنوان
+            const title = document.getElementById('id_title');
+            if (title) {
+                document.getElementById('reviewTitle').textContent = title.value || '-';
+            }
+            
+            // السعر
+            const price = document.getElementById('id_price');
+            if (price && price.value) {
+                document.getElementById('reviewPrice').textContent = parseFloat(price.value).toFixed(2) + ' درهم';
+            } else {
+                document.getElementById('reviewPrice').textContent = '-';
+            }
+            
+            // الفئة
+            const category = document.getElementById('id_category');
+            if (category && category.options[category.selectedIndex]) {
+                document.getElementById('reviewCategory').textContent = category.options[category.selectedIndex].text || '-';
+            }
+            
+            // المدينة
+            const city = document.getElementById('id_city');
+            if (city && city.options[city.selectedIndex]) {
+                document.getElementById('reviewCity').textContent = city.options[city.selectedIndex].text || '-';
+            }
+            
+            // الحالة
+            const status = document.getElementById('id_status');
+            if (status && status.options[status.selectedIndex]) {
+                document.getElementById('reviewStatus').textContent = status.options[status.selectedIndex].text || '-';
+            }
+            
+            // الوصف
+            const description = document.getElementById('id_description');
+            if (description && description.value) {
+                const formattedDescription = description.value.replace(/\n/g, '<br>');
+                document.getElementById('reviewDescription').innerHTML = formattedDescription;
+            } else {
+                document.getElementById('reviewDescription').innerHTML = '-';
+            }
+            
+            // عدد الصور
+            let imageCount = 0;
+            ['main_image', 'image2', 'image3', 'image4'].forEach(field => {
+                const input = document.getElementById(`id_${field}`);
+                const preview = document.getElementById(`${field}Preview`);
+                
+                if (input && (input.files.length > 0 || input.value || 
+                    (preview && preview.querySelector('img') && !preview.querySelector('.image-placeholder')))) {
+                    imageCount++;
+                }
+            });
+            document.getElementById('reviewImages').textContent = imageCount;
+        }
+        
+        // إعداد التقديم النهائي
+        function setupFormSubmission() {
+            const form = document.getElementById('productForm');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            if (form && submitBtn) {
+                form.addEventListener('submit', function(e) {
+                    // التحقق النهائي قبل الإرسال
+                    if (!validateCurrentStep(currentStep)) {
+                        e.preventDefault();
+                        alert('يرجى التحقق من جميع الحقول المطلوبة');
+                        return;
+                    }
+                    
+                    // التحقق من الموافقة على الشروط
+                    const termsAgreement = document.getElementById('termsAgreement');
+                    if (!termsAgreement.checked) {
+                        e.preventDefault();
+                        alert('يجب الموافقة على شروط الاستخدام وسياسة الخصوصية');
+                        termsAgreement.focus();
+                        return;
+                    }
+                    
+                    // التحقق من الصور
+                    const mainImage = document.getElementById('id_main_image');
+                    const mainImagePreview = document.getElementById('mainImagePreview');
+                    const hasImage = mainImage.files.length > 0 || mainImage.value || 
+                                   (mainImagePreview.querySelector('img') && !mainImagePreview.querySelector('.image-placeholder'));
+                    
+                    if ('{{ action }}' === 'إضافة' && !hasImage) {
+                        e.preventDefault();
+                        alert('الصورة الرئيسية مطلوبة');
+                        return;
+                    }
+                    
+                    // عرض حالة التحميل
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> جاري الحفظ...';
+                });
+            }
+        }
+        
+        // وظائف مساعدة للتحقق
+        function markInvalid(element, message) {
+            element.classList.remove('is-valid');
+            element.classList.add('is-invalid');
+            
+            // إضافة رسالة الخطأ
+            let feedback = element.parentNode.querySelector('.invalid-feedback');
+            if (!feedback) {
+                feedback = document.createElement('div');
+                feedback.className = 'invalid-feedback';
+                element.parentNode.appendChild(feedback);
+            }
+            feedback.textContent = message;
+        }
+        
+        function markValid(element) {
+            element.classList.remove('is-invalid');
+            element.classList.add('is-valid');
+            
+            // إزالة رسالة الخطأ
+            const feedback = element.parentNode.querySelector('.invalid-feedback');
+            if (feedback) {
+                feedback.remove();
+            }
+        }
+        
+        // وظيفة تعيين السعر
+        window.setPrice = function(amount) {
+            const priceInput = document.getElementById('id_price');
+            if (priceInput) {
+                priceInput.value = amount;
+                priceInput.dispatchEvent(new Event('input'));
+            }
+        };
+        
+        // تحديث العرض عند تغيير القيم
+        const formInputs = document.querySelectorAll('#productForm input, #productForm select, #productForm textarea');
+        formInputs.forEach(input => {
+            input.addEventListener('input', updateReviewSummary);
+            input.addEventListener('change', updateReviewSummary);
+        });
+        
+        // تحميل الصور الحالية عند التعديل
+        if ('{{ action }}' === 'تعديل') {
+            setTimeout(updateReviewSummary, 100);
+        }
+    });
+</script>
+{% endblock %}

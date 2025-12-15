@@ -1,0 +1,257 @@
+<!-- templates/core/messages.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}الرسائل - السوق المغربي{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-3">
+            <!-- Menu latéral -->
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">الرسائل</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <a href="#received" class="list-group-item list-group-item-action active" data-bs-toggle="tab">
+                            <i class="bi bi-inbox me-2"></i>الوارد
+                            {% if unread_count > 0 %}
+                            <span class="badge bg-danger float-start">{{ unread_count }}</span>
+                            {% endif %}
+                        </a>
+                        <a href="#sent" class="list-group-item list-group-item-action" data-bs-toggle="tab">
+                            <i class="bi bi-send me-2"></i>المرسلة
+                        </a>
+                        <a href="#send-new" class="list-group-item list-group-item-action" data-bs-toggle="tab">
+                            <i class="bi bi-plus-circle me-2"></i>رسالة جديدة
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-9">
+            <!-- Contenu des onglets -->
+            <div class="tab-content">
+                <!-- Messages reçus -->
+                <div class="tab-pane fade show active" id="received">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="bi bi-inbox me-2"></i>الرسائل الواردة
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if received_messages %}
+                            <div class="list-group">
+                                {% for msg in received_messages %}
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6 class="mb-1">
+                                                <i class="bi bi-person-circle me-2"></i>
+                                                {{ msg.sender.username }}
+                                                {% if not msg.is_read %}
+                                                <span class="badge bg-success">جديد</span>
+                                                {% endif %}
+                                            </h6>
+                                            {% if msg.product %}
+                                            <p class="mb-1 text-muted small">
+                                                <i class="bi bi-tag me-1"></i>
+                                                عن منتج: {{ msg.product.title }}
+                                            </p>
+                                            {% endif %}
+                                            <p class="mb-1">{{ msg.content }}</p>
+                                            <small class="text-muted">
+                                                <i class="bi bi-clock me-1"></i>
+                                                {{ msg.created_at|date:"d/m/Y H:i" }}
+                                            </small>
+                                        </div>
+                                        <div>
+                                            <!-- Répondre -->
+                                            <button class="btn btn-sm btn-outline-primary reply-btn" 
+                                                    data-sender="{{ msg.sender.id }}"
+                                                    data-product="{{ msg.product.id|default:'' }}">
+                                                <i class="bi bi-reply"></i>
+                                            </button>
+                                            <!-- Supprimer -->
+                                            <a href="{% url 'core:delete_message' msg.id %}" 
+                                               class="btn btn-sm btn-outline-danger"
+                                               onclick="return confirm('هل تريد حذف هذه الرسالة؟')">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="text-center py-5">
+                                <i class="bi bi-inbox display-4 text-muted"></i>
+                                <h5 class="mt-3">لا توجد رسائل</h5>
+                                <p class="text-muted">لم تتلق أي رسائل بعد</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Messages envoyés -->
+                <div class="tab-pane fade" id="sent">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="bi bi-send me-2"></i>الرسائل المرسلة
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if sent_messages %}
+                            <div class="list-group">
+                                {% for msg in sent_messages %}
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6 class="mb-1">
+                                                <i class="bi bi-person-circle me-2"></i>
+                                                إلى: {{ msg.receiver.username }}
+                                            </h6>
+                                            {% if msg.product %}
+                                            <p class="mb-1 text-muted small">
+                                                <i class="bi bi-tag me-1"></i>
+                                                عن منتج: {{ msg.product.title }}
+                                            </p>
+                                            {% endif %}
+                                            <p class="mb-1">{{ msg.content }}</p>
+                                            <small class="text-muted">
+                                                <i class="bi bi-clock me-1"></i>
+                                                {{ msg.created_at|date:"d/m/Y H:i" }}
+                                            </small>
+                                        </div>
+                                        <div>
+                                            <!-- Supprimer -->
+                                            <a href="{% url 'core:delete_message' msg.id %}" 
+                                               class="btn btn-sm btn-outline-danger"
+                                               onclick="return confirm('هل تريد حذف هذه الرسالة؟')">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="text-center py-5">
+                                <i class="bi bi-send display-4 text-muted"></i>
+                                <h5 class="mt-3">لا توجد رسائل مرسلة</h5>
+                                <p class="text-muted">لم ترسل أي رسائل بعد</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Envoyer un nouveau message -->
+                <div class="tab-pane fade" id="send-new">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="bi bi-plus-circle me-2"></i>إرسال رسالة جديدة
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="POST" action="{% url 'core:send_message' %}">
+                                {% csrf_token %}
+                                
+                                <!-- Répondre à un message (pré-rempli) -->
+                                <input type="hidden" id="replyToUser" name="receiver">
+                                <input type="hidden" id="replyToProduct" name="product">
+                                
+                                <div class="mb-3">
+                                    <label for="receiver" class="form-label">إلى:</label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="receiverInput"
+                                           placeholder="اسم المستخدم">
+                                    <select class="form-select d-none" id="receiverSelect" name="receiver">
+                                        <option value="">اختر المستخدم</option>
+                                        <!-- Rempli par JavaScript -->
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="content" class="form-label">الرسالة:</label>
+                                    <textarea class="form-control" 
+                                              id="content" 
+                                              name="content" 
+                                              rows="5"
+                                              placeholder="اكتب رسالتك هنا..."
+                                              required></textarea>
+                                </div>
+                                
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-send me-2"></i>إرسال الرسالة
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Répondre à un message
+    document.querySelectorAll('.reply-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const senderId = this.dataset.sender;
+            const productId = this.dataset.product;
+            
+            // Passer à l'onglet "رسالة جديدة"
+            document.querySelector('a[href="#send-new"]').click();
+            
+            // Pré-remplir le formulaire
+            document.getElementById('replyToUser').value = senderId;
+            document.getElementById('replyToProduct').value = productId || '';
+            
+            // Mettre le focus sur le textarea
+            document.getElementById('content').focus();
+        });
+    });
+    
+    // Recherche d'utilisateurs pour l'envoi de message
+    const receiverInput = document.getElementById('receiverInput');
+    const receiverSelect = document.getElementById('receiverSelect');
+    
+    if (receiverInput) {
+        receiverInput.addEventListener('input', function() {
+            const query = this.value.trim();
+            
+            if (query.length < 2) return;
+            
+            // Recherche AJAX des utilisateurs
+            fetch(`/accounts/api/search-users/?q=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(users => {
+                    receiverSelect.innerHTML = '<option value="">اختر المستخدم</option>';
+                    
+                    users.forEach(user => {
+                        const option = document.createElement('option');
+                        option.value = user.id;
+                        option.textContent = user.username;
+                        receiverSelect.appendChild(option);
+                    });
+                    
+                    receiverSelect.classList.remove('d-none');
+                })
+                .catch(error => console.error('Error:', error));
+        });
+    }
+});
+</script>
+{% endblock %}

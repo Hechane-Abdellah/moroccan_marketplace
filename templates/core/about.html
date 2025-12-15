@@ -1,0 +1,496 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}من نحن - السوق المغربي{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="about-hero py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-5 fw-bold mb-3">من نحن</h1>
+                <p class="lead mb-4">
+                    السوق المغربي هو منصة رائدة للبيع والشراء المحلي في المغرب، نسعى لجعل التجارة المحلية أسهل وأكثر أماناً للجميع.
+                </p>
+                <div class="hero-stats">
+                    <div class="row">
+                        <div class="col-4">
+                            <div class="stat">
+                                <div class="stat-number">{{ total_products|default:"5,000" }}+</div>
+                                <div class="stat-label">منتج نشط</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat">
+                                <div class="stat-number">{{ total_users|default:"10,000" }}+</div>
+                                <div class="stat-label">مستخدم</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat">
+                                <div class="stat-number">{{ cities.count|default:"50" }}+</div>
+                                <div class="stat-label">مدينة مغربية</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <img src="{% static 'images/about-team.svg' %}" alt="فريق السوق المغربي" class="img-fluid">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Mission & Vision -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-6">
+                <div class="mission-card p-4 p-lg-5">
+                    <div class="icon-wrapper mb-4">
+                        <i class="bi bi-bullseye"></i>
+                    </div>
+                    <h3 class="mb-3">رسالتنا</h3>
+                    <p class="mb-3">
+                        تمكين الأفراد والشركات الصغيرة من الوصول إلى الأسواق المحلية بسهولة وأمان، ودعم الاقتصاد المحلي من خلال توفير منصة موثوقة للتبادل التجاري.
+                    </p>
+                    <ul class="mission-list">
+                        <li><i class="bi bi-check-circle-fill"></i> توفير بيئة آمنة للبيع والشراء</li>
+                        <li><i class="bi bi-check-circle-fill"></i> دعم التجارة المحلية في جميع أنحاء المغرب</li>
+                        <li><i class="bi bi-check-circle-fill"></i> تسهيل التواصل بين البائعين والمشترين</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="vision-card p-4 p-lg-5">
+                    <div class="icon-wrapper mb-4">
+                        <i class="bi bi-eye"></i>
+                    </div>
+                    <h3 class="mb-3">رؤيتنا</h3>
+                    <p class="mb-3">
+                        أن نكون المنصة الأولى للبيع والشراء المحلي في المغرب، وأن نساهم في تحويل الاقتصاد الرقمي من خلال ربط جميع المدن والقرى المغربية.
+                    </p>
+                    <ul class="vision-list">
+                        <li><i class="bi bi-star-fill"></i> التوسع إلى جميع المدن المغربية</li>
+                        <li><i class="bi bi-star-fill"></i> إدخال خدمات دفع إلكتروني آمنة</li>
+                        <li><i class="bi bi-star-fill"></i> تطوير تطبيق جوال متكامل</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Our Values -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title mb-3">قيمنا</h2>
+            <p class="text-muted">المبادئ التي نؤمن بها ونعمل وفقاً لها</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="value-card text-center p-4">
+                    <div class="value-icon mb-3">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h5>الثقة والأمان</h5>
+                    <p class="text-muted">نحرص على توفير بيئة آمنة وموثوقة لجميع المستخدمين</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="value-card text-center p-4">
+                    <div class="value-icon mb-3">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <h5>المجتمع أولاً</h5>
+                    <p class="text-muted">نؤمن بأهمية دعم المجتمع المحلي وتمكين أفراده</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="value-card text-center p-4">
+                    <div class="value-icon mb-3">
+                        <i class="bi bi-lightbulb"></i>
+                    </div>
+                    <h5>الابتكار</h5>
+                    <p class="text-muted">نسعى دائماً لتطوير حلول مبتكرة تخدم مستخدمينا</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="value-card text-center p-4">
+                    <div class="value-icon mb-3">
+                        <i class="bi bi-hand-thumbs-up"></i>
+                    </div>
+                    <h5>الشفافية</h5>
+                    <p class="text-muted">نعمل بشفافية كاملة مع جميع الأطراف</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="value-card text-center p-4">
+                    <div class="value-icon mb-3">
+                        <i class="bi bi-heart"></i>
+                    </div>
+                    <h5>التفاني</h5>
+                    <p class="text-muted">نقدم أفضل خدمة ممكنة بتفانٍ والتزام</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="value-card text-center p-4">
+                    <div class="value-icon mb-3">
+                        <i class="bi bi-globe"></i>
+                    </div>
+                    <h5>التواصل</h5>
+                    <p class="text-muted">نسهل التواصل الفعال بين البائعين والمشترين</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How We Work -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title mb-3">كيف نعمل</h2>
+            <p class="text-muted">خطوات بسيطة لضمان أفضل تجربة للمستخدمين</p>
+        </div>
+        
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-icon">
+                    <span>1</span>
+                </div>
+                <div class="timeline-content">
+                    <h5>التسجيل والتحقق</h5>
+                    <p>يسجل المستخدم ويتم التحقق من معلوماته الأساسية لضمان الأمان</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-icon">
+                    <span>2</span>
+                </div>
+                <div class="timeline-content">
+                    <h5>إضافة المنتج</h5>
+                    <p>يضيف البائع منتجه مع صور واضحة ووصف دقيق</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-icon">
+                    <span>3</span>
+                </div>
+                <div class="timeline-content">
+                    <h5>المراجعة والنشر</h5>
+                    <p>نراجع الإعلان للتأكد من مطابقته للشروط ثم ننشره</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-icon">
+                    <span>4</span>
+                </div>
+                <div class="timeline-content">
+                    <h5>التواصل والبيع</h5>
+                    <p>يتواصل المشترون مع البائع مباشرة لإتمام الصفقة</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-icon">
+                    <span>5</span>
+                </div>
+                <div class="timeline-content">
+                    <h5>التقييم والمتابعة</h5>
+                    <p>نقوم بمتابعة التجربة ونظام التقييم لضمان الجودة</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Team Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title mb-3">فريق العمل</h2>
+            <p class="text-muted">نخبة من المطورين والمهنيين المتفانين</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="team-card text-center">
+                    <div class="team-img mb-3">
+                        <img src="{% static 'images/team1.jpg' %}" alt="أحمد" class="img-fluid rounded-circle">
+                    </div>
+                    <h5>أحمد الزاوي</h5>
+                    <p class="text-muted small">مؤسس ورئيس التنفيذي</p>
+                    <div class="team-social">
+                        <a href="#"><i class="bi bi-linkedin"></i></a>
+                        <a href="#"><i class="bi bi-twitter"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="team-card text-center">
+                    <div class="team-img mb-3">
+                        <img src="{% static 'images/team2.jpg' %}" alt="فاطمة" class="img-fluid rounded-circle">
+                    </div>
+                    <h5>فاطمة العلوي</h5>
+                    <p class="text-muted small">مديرة العمليات</p>
+                    <div class="team-social">
+                        <a href="#"><i class="bi bi-linkedin"></i></a>
+                        <a href="#"><i class="bi bi-twitter"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="team-card text-center">
+                    <div class="team-img mb-3">
+                        <img src="{% static 'images/team3.jpg' %}" alt="يوسف" class="img-fluid rounded-circle">
+                    </div>
+                    <h5>يوسف البكري</h5>
+                    <p class="text-muted small">رئيس قسم التطوير</p>
+                    <div class="team-social">
+                        <a href="#"><i class="bi bi-linkedin"></i></a>
+                        <a href="#"><i class="bi bi-github"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 text-center">
+    <div class="container">
+        <h2 class="mb-3">انضم إلى مجتمعنا المتنامي</h2>
+        <p class="text-muted mb-4">سجل الآن وابدأ رحلتك في عالم التجارة المحلية</p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            {% if not user.is_authenticated %}
+            <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">
+                <i class="bi bi-person-plus me-2"></i>إنشاء حساب
+            </a>
+            {% endif %}
+            <a href="{% url 'core:contact' %}" class="btn btn-outline-primary btn-lg">
+                <i class="bi bi-chat-dots me-2"></i>تواصل معنا
+            </a>
+        </div>
+    </div>
+</section>
+
+<style>
+    .about-hero {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 0 0 30px 30px;
+    }
+    
+    .hero-stats .stat {
+        text-align: center;
+    }
+    
+    .hero-stats .stat-number {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--primary);
+    }
+    
+    .hero-stats .stat-label {
+        font-size: 0.9rem;
+        color: #666;
+    }
+    
+    .mission-card, .vision-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        height: 100%;
+    }
+    
+    .mission-card {
+        border-right: 4px solid var(--primary);
+    }
+    
+    .vision-card {
+        border-right: 4px solid var(--secondary);
+    }
+    
+    .icon-wrapper {
+        width: 70px;
+        height: 70px;
+        background: var(--primary);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+    }
+    
+    .vision-card .icon-wrapper {
+        background: var(--secondary);
+    }
+    
+    .mission-list, .vision-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .mission-list li, .vision-list li {
+        padding: 0.5rem 0;
+        display: flex;
+        align-items: center;
+    }
+    
+    .mission-list i {
+        color: var(--primary);
+        margin-left: 0.5rem;
+    }
+    
+    .vision-list i {
+        color: var(--secondary);
+        margin-left: 0.5rem;
+    }
+    
+    .value-card {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        transition: transform 0.3s;
+        height: 100%;
+    }
+    
+    .value-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .value-icon {
+        font-size: 2.5rem;
+        color: var(--primary);
+    }
+    
+    .timeline {
+        position: relative;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    .timeline::before {
+        content: '';
+        position: absolute;
+        right: 30px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: var(--primary);
+    }
+    
+    .timeline-item {
+        position: relative;
+        margin-bottom: 2rem;
+        padding-right: 70px;
+    }
+    
+    .timeline-icon {
+        position: absolute;
+        right: 15px;
+        top: 0;
+        width: 40px;
+        height: 40px;
+        background: var(--primary);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        border: 4px solid white;
+    }
+    
+    .timeline-content {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+    }
+    
+    .team-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+    
+    .team-img {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto;
+        border: 5px solid #f8f9fa;
+        border-radius: 50%;
+        overflow: hidden;
+    }
+    
+    .team-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .team-social a {
+        display: inline-block;
+        width: 35px;
+        height: 35px;
+        background: #f8f9fa;
+        color: var(--primary);
+        border-radius: 50%;
+        line-height: 35px;
+        margin: 0 0.3rem;
+        transition: all 0.3s;
+    }
+    
+    .team-social a:hover {
+        background: var(--primary);
+        color: white;
+    }
+    
+    .section-title {
+        font-weight: 700;
+        color: var(--primary);
+        position: relative;
+        display: inline-block;
+    }
+    
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        right: 0;
+        width: 50px;
+        height: 3px;
+        background: var(--secondary);
+    }
+    
+    @media (max-width: 768px) {
+        .about-hero {
+            text-align: center;
+            padding: 2rem 0;
+        }
+        
+        .hero-stats .stat-number {
+            font-size: 1.5rem;
+        }
+        
+        .timeline::before {
+            right: 20px;
+        }
+        
+        .timeline-item {
+            padding-right: 50px;
+        }
+        
+        .timeline-icon {
+            right: 5px;
+        }
+    }
+</style>
+{% endblock %}

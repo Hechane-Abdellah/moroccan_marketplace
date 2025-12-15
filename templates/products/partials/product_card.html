@@ -1,0 +1,71 @@
+<div class="product-card h-100">
+    <a href="{% url 'products:detail' product.id %}" class="product-link">
+        <div class="product-image position-relative">
+            <img src="{{ product.main_image.url }}" 
+                 alt="{{ product.title }}"
+                 class="img-fluid w-100"
+                 style="height: 200px; object-fit: cover;">
+            
+            {% if product.status == 'sold' %}
+            <span class="position-absolute top-0 start-0 m-2 badge bg-danger">
+                تم البيع
+            </span>
+            {% endif %}
+            
+            <span class="position-absolute top-0 end-0 m-2 badge bg-secondary">
+                <i class="bi bi-geo-alt"></i> {{ product.city.name_ar }}
+            </span>
+        </div>
+        
+        <div class="product-info p-3">
+            <h6 class="product-title mb-2">{{ product.title|truncatechars:60 }}</h6>
+            
+            <div class="product-price mb-2">
+                {{ product.get_price_display }}
+            </div>
+            
+            <div class="product-meta d-flex justify-content-between">
+                <small class="text-muted">
+                    <i class="bi bi-clock"></i> {{ product.created_at|timesince }}
+                </small>
+                <small class="text-muted">
+                    <i class="bi bi-eye"></i> {{ product.views }}
+                </small>
+            </div>
+        </div>
+    </a>
+</div>
+
+<style>
+    .product-card {
+        border: 1px solid #eee;
+        border-radius: 10px;
+        overflow: hidden;
+        transition: transform 0.3s, box-shadow 0.3s;
+        background: white;
+    }
+    
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    
+    .product-link {
+        text-decoration: none;
+        color: inherit;
+        display: block;
+        height: 100%;
+    }
+    
+    .product-title {
+        font-weight: 600;
+        line-height: 1.4;
+        min-height: 2.8em;
+    }
+    
+    .product-price {
+        color: var(--secondary);
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+</style>

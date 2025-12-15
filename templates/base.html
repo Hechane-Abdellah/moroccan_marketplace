@@ -1,0 +1,893 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="بيع وشراء في المغرب - سوق محلي للجميع">
+    <meta name="theme-color" content="#2c3e50">
+    
+    <title>{% block title %}السوق المغربي{% endblock %}</title>
+    
+    <!-- Bootstrap 5 RTL -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    
+    <!-- Arabic Font - Amiri -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Touch Icons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'icons/apple-touch-icon.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'icons/favicon-32x32.png' %}">
+    
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #e74c3c;
+            --light: #f8f9fa;
+            --dark: #2c3e50;
+            --success: #27ae60;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+            --radius: 12px;
+        }
+        
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: 'Amiri', serif;
+            padding-top: 56px;
+            padding-bottom: 70px;
+            background: #f5f7fa;
+            font-size: 16px;
+            overflow-x: hidden;
+        }
+        
+        /* Improved touch targets */
+        .btn, .form-control, .nav-link {
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .btn {
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        
+        /* Navigation */
+        .navbar {
+            background: white !important;
+            box-shadow: var(--shadow);
+            height: 56px;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: var(--primary) !important;
+        }
+        
+        /* Bottom Navigation for Mobile */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            padding: 8px 0;
+            height: 70px;
+        }
+        
+        .nav-item-mobile {
+            flex: 1;
+            text-align: center;
+            padding: 8px 0;
+        }
+        
+        .nav-link-mobile {
+            color: #666;
+            text-decoration: none;
+            font-size: 0.8rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .nav-link-mobile.active {
+            color: var(--primary);
+        }
+        
+        .nav-link-mobile i {
+            font-size: 1.2rem;
+            margin-bottom: 4px;
+        }
+        
+        /* Cards */
+        .card {
+            border: none;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 1rem;
+            transition: transform 0.2s;
+        }
+        
+        .card:active {
+            transform: scale(0.98);
+        }
+        
+        /* Product Cards */
+        .product-card {
+            overflow: hidden;
+        }
+        
+        .product-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+        
+        .product-title {
+            font-weight: 600;
+            font-size: 1rem;
+            line-height: 1.4;
+            margin-bottom: 0.5rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .product-price {
+            color: var(--secondary);
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        
+        /* Buttons */
+        .btn-primary {
+            background: var(--primary);
+            border: none;
+        }
+        
+        .btn-whatsapp {
+            background: #25D366;
+            color: white;
+        }
+        
+        /* Forms */
+        .form-control {
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: 16px; /* Prevents zoom on iOS */
+        }
+        
+        /* Messages */
+        .alert {
+            border-radius: 8px;
+            border: none;
+            margin: 1rem;
+        }
+        
+        /* Footer */
+        footer {
+            background: var(--primary);
+            color: white;
+            padding: 2rem 0;
+            margin-top: 2rem;
+        }
+        
+        /* Utility Classes */
+        .touch-target {
+            min-height: 44px;
+            min-width: 44px;
+        }
+        
+        .no-scroll {
+            overflow: hidden;
+        }
+        
+        /* Swipe animations */
+        .swipe-left {
+            animation: swipeLeft 0.3s ease;
+        }
+        
+        .swipe-right {
+            animation: swipeRight 0.3s ease;
+        }
+        
+        @keyframes swipeLeft {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        
+        @keyframes swipeRight {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+        
+        /* Media Queries */
+        @media (max-width: 768px) {
+            .container {
+                padding-left: 15px;
+                padding-right: 15px;
+            }
+            
+            .col, .col-1, .col-2, .col-3, .col-4, .col-5, .col-6,
+            .col-7, .col-8, .col-9, .col-10, .col-11, .col-12 {
+                padding-left: 8px;
+                padding-right: 8px;
+            }
+            
+            .row {
+                margin-left: -8px;
+                margin-right: -8px;
+            }
+            
+            .product-img {
+                height: 150px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            body {
+                font-size: 15px;
+            }
+            
+            .product-img {
+                height: 130px;
+            }
+            
+            h1 { font-size: 1.5rem; }
+            h2 { font-size: 1.3rem; }
+            h3 { font-size: 1.2rem; }
+        }
+        
+        /* Loading Animation */
+        .loader {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Back to top button */
+        .back-to-top {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .back-to-top.show {
+            opacity: 1;
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <!-- Top Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <!-- Logo/Brand -->
+            <a class="navbar-brand" href="{% url 'core:home' %}">
+                <i class="bi bi-shop me-2"></i>السوق المغربي
+            </a>
+            
+            <!-- Search Icon (Mobile) -->
+            <button class="btn btn-link d-lg-none p-0 me-2" type="button" data-bs-toggle="collapse" data-bs-target="#searchBar">
+                <i class="bi bi-search fs-5"></i>
+            </button>
+            
+<!-- User Menu (Mobile) -->
+<div class="dropdown d-lg-none">
+    <button class="btn btn-link p-0" type="button" data-bs-toggle="dropdown" 
+            style="min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center;">
+        <i class="bi bi-person-circle fs-5"></i>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end" style="min-width: 200px;">
+        {% if user.is_authenticated %}
+        <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">الملف الشخصي</a></li>
+        <li><a class="dropdown-item" href="{% url 'products:my_products' %}">إعلاناتي</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}">تسجيل الخروج</a></li>
+        {% else %}
+        <li><a class="dropdown-item" href="{% url 'accounts:login' %}">تسجيل الدخول</a></li>
+        <li><a class="dropdown-item" href="{% url 'accounts:register' %}">إنشاء حساب</a></li>
+        {% endif %}
+    </ul>
+</div>
+            
+            <!-- Search Bar (Mobile) -->
+            <div class="collapse w-100" id="searchBar">
+                <form class="mt-2" method="GET" action="{% url 'core:search' %}">
+                    <div class="input-group">
+                        <input type="text" class="form-control" name="q" placeholder="ابحث عن منتج...">
+                        <button class="btn btn-primary" type="submit">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Desktop Menu -->
+            <div class="collapse navbar-collapse d-lg-flex">
+                <form class="d-flex mx-auto" method="GET" action="{% url 'core:search' %}" style="max-width: 400px;">
+                    <input type="text" class="form-control me-2" name="q" placeholder="ابحث عن منتج...">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </form>
+                
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle me-1"></i>
+                            {{ user.username|truncatechars:10 }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person me-2"></i>الملف الشخصي</a></li>
+                            <li><a class="dropdown-item" href="{% url 'products:my_products' %}"><i class="bi bi-box me-2"></i>إعلاناتي</a></li>
+                            <li><a class="dropdown-item" href="{% url 'products:create' %}"><i class="bi bi-plus-circle me-2"></i>إعلان جديد</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}"><i class="bi bi-box-arrow-left me-2"></i>تسجيل الخروج</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'accounts:login' %}">تسجيل الدخول</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-primary" href="{% url 'accounts:register' %}">إنشاء حساب</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Search Overlay -->
+    <div class="search-overlay" style="display: none;">
+        <div class="container">
+            <div class="d-flex align-items-center mb-3">
+                <button class="btn btn-link text-dark close-search">
+                    <i class="bi bi-arrow-right fs-4"></i>
+                </button>
+                <h5 class="mb-0 me-2">البحث</h5>
+            </div>
+            <form method="GET" action="{% url 'core:search' %}">
+                <div class="input-group mb-3">
+                    <input type="text" class="form-control" name="q" placeholder="ماذا تبحث عن؟">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </form>
+            
+            <!-- Quick Categories -->
+            <div class="quick-categories">
+                <h6 class="mb-3">فئات سريعة</h6>
+                <div class="row">
+                    {% for category in categories|slice:":6" %}
+                    <div class="col-6 mb-2">
+                        <a href="{% url 'core:category_detail' category.id %}" class="btn btn-outline-primary btn-sm w-100">
+                            {{ category.name_ar|truncatechars:15 }}
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="container">
+        {% if messages %}
+        <div class="messages mt-3">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                <div class="d-flex">
+                    {% if message.tags == 'success' %}
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    {% elif message.tags == 'error' %}
+                    <i class="bi bi-x-circle-fill me-2"></i>
+                    {% elif message.tags == 'warning' %}
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    {% else %}
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                    {% endif %}
+                    <div>{{ message }}</div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Bottom Navigation (Mobile) -->
+    <nav class="bottom-nav d-lg-none">
+        <div class="container">
+            <div class="row">
+                <div class="col nav-item-mobile">
+                    <a href="{% url 'core:home' %}" class="nav-link-mobile {% if request.path == '/' %}active{% endif %}">
+                        <i class="bi bi-house"></i>
+                        <span>الرئيسية</span>
+                    </a>
+                </div>
+                <div class="col nav-item-mobile">
+                    <a href="{% url 'core:search' %}" class="nav-link-mobile {% if 'search' in request.path %}active{% endif %}">
+                        <i class="bi bi-search"></i>
+                        <span>البحث</span>
+                    </a>
+                </div>
+                <div class="col nav-item-mobile">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'products:create' %}" class="nav-link-mobile">
+                        <i class="bi bi-plus-circle"></i>
+                        <span>إضافة</span>
+                    </a>
+                    {% else %}
+                    <a href="{% url 'accounts:login' %}" class="nav-link-mobile">
+                        <i class="bi bi-plus-circle"></i>
+                        <span>إضافة</span>
+                    </a>
+                    {% endif %}
+                </div>
+                <div class="col nav-item-mobile">
+                    <a href="#" class="nav-link-mobile open-categories">
+                        <i class="bi bi-grid"></i>
+                        <span>الفئات</span>
+                    </a>
+                </div>
+                <div class="col nav-item-mobile">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'accounts:profile' %}" class="nav-link-mobile {% if 'profile' in request.path %}active{% endif %}">
+                        <i class="bi bi-person"></i>
+                        <span>حسابي</span>
+                    </a>
+                    {% else %}
+                    <a href="{% url 'accounts:login' %}" class="nav-link-mobile">
+                        <i class="bi bi-person"></i>
+                        <span>حسابي</span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Back to Top -->
+    <button class="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        <i class="bi bi-arrow-up"></i>
+    </button>
+
+    <!-- Categories Modal (Mobile) -->
+    <div class="modal fade" id="categoriesModal" tabindex="-1">
+        <div class="modal-dialog modal-fullscreen">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">جميع الفئات</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        {% for category in categories %}
+                        <div class="col-6 mb-3">
+                            <a href="{% url 'core:category_detail' category.id %}" class="btn btn-outline-primary w-100 py-3" data-bs-dismiss="modal">
+                                <i class="bi bi-{{ category.icon|default:'tag' }} d-block fs-4 mb-2"></i>
+                                {{ category.name_ar }}
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Simple Mobile Footer -->
+<footer class="mobile-footer">
+    <!-- Quick Action Bar -->
+    <div class="footer-action-bar">
+        <div class="container">
+            <div class="row g-2">
+                <div class="col-4">
+                    <a href="{% url 'core:contact' %}" class="action-btn">
+                        <i class="bi bi-headset"></i>
+                        <span>المساعدة</span>
+                    </a>
+                </div>
+                <div class="col-4">
+                    <a href="tel:+212600000000" class="action-btn">
+                        <i class="bi bi-telephone"></i>
+                        <span>اتصل بنا</span>
+                    </a>
+                </div>
+                <div class="col-4">
+                    <a href="https://wa.me/212600000000" target="_blank" class="action-btn whatsapp">
+                        <i class="bi bi-whatsapp"></i>
+                        <span>واتساب</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Footer -->
+    <div class="footer-main">
+        <div class="container">
+            <!-- Logo & Description -->
+            <div class="footer-brand text-center mb-3">
+                <i class="bi bi-shop fs-4 me-2"></i>
+                <span class="fw-bold">السوق المغربي</span>
+                <p class="footer-desc mt-2">
+                    بيع واشتري في مدينتك بكل سهولة وأمان
+                </p>
+            </div>
+            
+            <!-- Quick Links -->
+            <div class="footer-links-grid">
+                <a href="{% url 'core:about' %}" class="footer-link">من نحن</a>
+                <a href="{% url 'core:contact' %}" class="footer-link">اتصل بنا</a>
+                <a href="{% url 'core:terms' %}" class="footer-link">الشروط</a>
+                <a href="{% url 'core:privacy' %}" class="footer-link">الخصوصية</a>
+            </div>
+            
+            <!-- Social Media -->
+            <div class="footer-social text-center my-3">
+                <a href="#" class="social-icon" aria-label="Facebook">
+                    <i class="bi bi-facebook"></i>
+                </a>
+                <a href="#" class="social-icon" aria-label="Instagram">
+                    <i class="bi bi-instagram"></i>
+                </a>
+                <a href="#" class="social-icon" aria-label="Twitter">
+                    <i class="bi bi-twitter"></i>
+                </a>
+            </div>
+            
+            <!-- Copyright -->
+            <div class="footer-copyright text-center">
+                <p>&copy; {% now "Y" %} السوق المغربي. جميع الحقوق محفوظة.</p>
+            </div>
+            
+            <!-- Language/Currency Selector (Mobile) -->
+            <div class="footer-settings mt-3">
+                <div class="row g-2">
+                    <div class="col-6">
+                        <select class="form-select form-select-sm">
+                            <option selected>العربية</option>
+                            <option>Français</option>
+                            <option>English</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <select class="form-select form-select-sm">
+                            <option selected>درهم مغربي (MAD)</option>
+                            <option>$ دولار</option>
+                            <option>€ يورو</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<style>
+    /* Fix for mobile user menu */
+.d-lg-none .dropdown .btn-link {
+    color: #333 !important;
+    opacity: 0.8;
+    transition: opacity 0.3s;
+}
+
+.d-lg-none .dropdown .btn-link:hover {
+    opacity: 1;
+}
+
+/* Ensure dropdown is visible */
+.navbar .dropdown-menu {
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    border: 1px solid rgba(0,0,0,0.1);
+    animation: dropdownFadeIn 0.2s ease;
+}
+
+@keyframes dropdownFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Make sure navbar has proper z-index */
+.navbar {
+    z-index: 1030;
+}
+
+/* Fix for very small screens */
+@media (max-width: 576px) {
+    .d-lg-none .dropdown .btn-link {
+        padding: 0 !important;
+        margin: 0 5px;
+    }
+    
+    .navbar .dropdown-menu {
+        position: fixed !important;
+        top: 56px !important;
+        right: 10px !important;
+        left: auto !important;
+    }
+}
+    /* Simple Mobile Footer */
+    .mobile-footer {
+        background: var(--primary);
+        color: white;
+        margin-top: 2rem;
+    }
+    
+    .footer-action-bar {
+        background: rgba(0, 0, 0, 0.2);
+        padding: 0.8rem 0;
+    }
+    
+    .action-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        color: white;
+        text-decoration: none;
+        padding: 0.5rem;
+        border-radius: 8px;
+        transition: all 0.3s;
+    }
+    
+    .action-btn:active {
+        background: rgba(255, 255, 255, 0.1);
+        transform: scale(0.95);
+    }
+    
+    .action-btn i {
+        font-size: 1.2rem;
+        margin-bottom: 0.3rem;
+    }
+    
+    .action-btn span {
+        font-size: 0.8rem;
+    }
+    
+    .action-btn.whatsapp {
+        color: #25D366;
+    }
+    
+    .footer-main {
+        padding: 1.5rem 0;
+    }
+    
+    .footer-brand {
+        color: white;
+    }
+    
+    .footer-desc {
+        font-size: 0.9rem;
+        opacity: 0.9;
+        margin: 0;
+    }
+    
+    .footer-links-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.8rem;
+        margin: 1.5rem 0;
+    }
+    
+    .footer-link {
+        display: block;
+        padding: 0.8rem;
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        text-decoration: none;
+        text-align: center;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        transition: all 0.3s;
+    }
+    
+    .footer-link:active {
+        background: rgba(255, 255, 255, 0.2);
+    }
+    
+    .footer-social {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+    }
+    
+    .social-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        border-radius: 50%;
+        text-decoration: none;
+        font-size: 1.2rem;
+        transition: all 0.3s;
+    }
+    
+    .social-icon:active {
+        transform: scale(0.95);
+        background: rgba(255, 255, 255, 0.2);
+    }
+    
+    .footer-copyright {
+        font-size: 0.8rem;
+        opacity: 0.8;
+        margin-top: 1rem;
+    }
+    
+    .footer-settings select {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .footer-settings select:focus {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border-color: var(--secondary);
+    }
+    
+    .footer-settings option {
+        background: var(--primary);
+        color: white;
+    }
+    
+    /* Dark mode support */
+    @media (prefers-color-scheme: dark) {
+        .mobile-footer {
+            background: #1a252f;
+        }
+    }
+</style>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Mobile search overlay
+        document.querySelectorAll('.open-search').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelector('.search-overlay').style.display = 'block';
+                document.body.classList.add('no-scroll');
+            });
+        });
+        
+        document.querySelectorAll('.close-search').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelector('.search-overlay').style.display = 'none';
+                document.body.classList.remove('no-scroll');
+            });
+        });
+        
+        // Categories modal
+        document.querySelectorAll('.open-categories').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                new bootstrap.Modal(document.getElementById('categoriesModal')).show();
+            });
+        });
+        
+        // Back to top button
+        window.addEventListener('scroll', () => {
+            const btn = document.querySelector('.back-to-top');
+            if (window.scrollY > 300) {
+                btn.classList.add('show');
+            } else {
+                btn.classList.remove('show');
+            }
+        });
+        
+        // Touch feedback for cards
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('touchstart', function() {
+                this.classList.add('active');
+            });
+            
+            card.addEventListener('touchend', function() {
+                this.classList.remove('active');
+            });
+        });
+        
+        // Prevent form submission on enter in search
+        document.querySelectorAll('input[name="q"]').forEach(input => {
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    e.target.closest('form').submit();
+                }
+            });
+        });
+        
+        // Add swipe detection for mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+        
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+        
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+        
+        function handleSwipe() {
+            const threshold = 50;
+            const diff = touchEndX - touchStartX;
+            
+            if (Math.abs(diff) > threshold) {
+                if (diff > 0) {
+                    // Swipe right - go back
+                    if (window.history.length > 1) {
+                        window.history.back();
+                    }
+                }
+            }
+        }
+        
+        // Load more products on scroll
+        let isLoading = false;
+        window.addEventListener('scroll', () => {
+            if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500 && !isLoading) {
+                loadMoreProducts();
+            }
+        });
+        
+        function loadMoreProducts() {
+            // Implement infinite scroll here
+        }
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,889 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}منتجاتي - السوق المغربي{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item active" aria-current="page">منتجاتي</li>
+{% endblock %}
+
+{% block content %}
+<div class="my-products-page">
+    <div class="container py-5">
+        <!-- Page Header -->
+        <div class="page-header mb-5">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="display-6 fw-bold mb-3">منتجاتي</h1>
+                    <p class="lead text-muted mb-0">إدارة منتجاتك وإعلاناتك في مكان واحد</p>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <a href="{% url 'products:create' %}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-plus-circle me-2"></i> إضافة منتج جديد
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-cards mb-5">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <div class="stat-card active">
+                        <div class="stat-icon">
+                            <i class="bi bi-box"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h4>{{ products|length }}</h4>
+                            <p>المنتجات الكلية</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="bi bi-lightning"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h4>{{ active_products|default:"0" }}</h4>
+                            <p>نشطة</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h4>{{ sold_products|default:"0" }}</h4>
+                            <p>تم بيعها</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="bi bi-eye"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h4>{{ total_views|default:"0" }}</h4>
+                            <p>مجموع المشاهدات</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <div class="filter-tabs">
+                                <a href="{% url 'products:my_products' %}" 
+                                   class="filter-tab {% if not status_filter or status_filter == 'all' %}active{% endif %}">
+                                    جميع المنتجات
+                                </a>
+                                <a href="{% url 'products:my_products' %}?status=active" 
+                                   class="filter-tab {% if status_filter == 'active' %}active{% endif %}">
+                                    النشطة
+                                </a>
+                                <a href="{% url 'products:my_products' %}?status=sold" 
+                                   class="filter-tab {% if status_filter == 'sold' %}active{% endif %}">
+                                    المباعة
+                                </a>
+                                <a href="{% url 'products:my_products' %}?status=inactive" 
+                                   class="filter-tab {% if status_filter == 'inactive' %}active{% endif %}">
+                                    غير النشطة
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <!-- Search -->
+                            <div class="input-group">
+                                <input type="text" 
+                                       class="form-control" 
+                                       placeholder="بحث في منتجاتك..." 
+                                       id="searchProducts">
+                                <button class="btn btn-outline-secondary" type="button" id="searchBtn">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Table/Grid -->
+        {% if products %}
+        <div class="products-container">
+            <!-- Desktop Table View -->
+            <div class="table-responsive d-none d-md-block">
+                <table class="table table-hover" id="productsTable">
+                    <thead>
+                        <tr>
+                            <th>المنتج</th>
+                            <th>السعر</th>
+                            <th>الحالة</th>
+                            <th>المشاهدات</th>
+                            <th>تاريخ الإضافة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr>
+                            <td>
+                                <div class="product-info">
+                                    <div class="product-image">
+                                        {% if product.main_image %}
+                                        <img src="{{ product.main_image.url }}" 
+                                             alt="{{ product.title }}"
+                                             width="60" height="60">
+                                        {% else %}
+                                        <div class="no-image">
+                                            <i class="bi bi-image"></i>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="product-details">
+                                        <h6 class="mb-1">{{ product.title }}</h6>
+                                        <small class="text-muted">
+                                            {{ product.category.name_ar|default:"غير محدد" }}
+                                        </small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <strong class="text-primary">{{ product.price|floatformat:2 }} درهم</strong>
+                            </td>
+                            <td>
+                                {% if product.status == 'active' %}
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle me-1"></i> نشط
+                                </span>
+                                {% elif product.status == 'sold' %}
+                                <span class="badge bg-secondary">
+                                    <i class="bi bi-check-circle me-1"></i> تم البيع
+                                </span>
+                                {% elif product.status == 'inactive' %}
+                                <span class="badge bg-danger">
+                                    <i class="bi bi-x-circle me-1"></i> غير نشط
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="views-count">
+                                    <i class="bi bi-eye me-1"></i>
+                                    {{ product.views }}
+                                </div>
+                            </td>
+                            <td>
+                                <small class="text-muted">{{ product.created_at|date:"d/m/Y" }}</small>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="{% url 'products:detail' product.id %}" 
+                                       class="btn btn-sm btn-outline-primary" 
+                                       title="عرض"
+                                       target="_blank">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{% url 'products:update' product.id %}" 
+                                       class="btn btn-sm btn-outline-warning" 
+                                       title="تعديل">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    
+                                    <!-- Status Toggle -->
+                                    {% if product.status == 'active' %}
+                                    <a href="{% url 'products:change_status' product.id 'sold' %}" 
+                                       class="btn btn-sm btn-outline-success" 
+                                       title="تم البيع"
+                                       onclick="return confirm('هل تريد وضع المنتج كـ \"تم البيع\"؟')">
+                                        <i class="bi bi-check-lg"></i>
+                                    </a>
+                                    <a href="{% url 'products:change_status' product.id 'inactive' %}" 
+                                       class="btn btn-sm btn-outline-secondary" 
+                                       title="تعطيل"
+                                       onclick="return confirm('هل تريد تعطيل المنتج مؤقتاً؟')">
+                                        <i class="bi bi-pause"></i>
+                                    </a>
+                                    {% elif product.status == 'sold' %}
+                                    <a href="{% url 'products:change_status' product.id 'active' %}" 
+                                       class="btn btn-sm btn-outline-info" 
+                                       title="إعادة التنشيط"
+                                       onclick="return confirm('هل تريد إعادة تنشيط المنتج؟')">
+                                        <i class="bi bi-arrow-clockwise"></i>
+                                    </a>
+                                    {% elif product.status == 'inactive' %}
+                                    <a href="{% url 'products:change_status' product.id 'active' %}" 
+                                       class="btn btn-sm btn-outline-info" 
+                                       title="إعادة التنشيط"
+                                       onclick="return confirm('هل تريد إعادة تنشيط المنتج؟')">
+                                        <i class="bi bi-arrow-clockwise"></i>
+                                    </a>
+                                    {% endif %}
+                                    
+                                    <!-- Delete -->
+                                    <button type="button" 
+                                            class="btn btn-sm btn-outline-danger" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#deleteModal{{ product.id }}"
+                                            title="حذف">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <!-- Delete Modal for each product -->
+                        <div class="modal fade" id="deleteModal{{ product.id }}" tabindex="-1">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">تأكيد الحذف</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p>هل أنت متأكد من حذف المنتج "{{ product.title }}"?</p>
+                                        <p class="text-muted small">لا يمكن التراجع عن هذا الإجراء</p>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                                        <form action="{% url 'products:delete' product.id %}" method="POST" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-danger">حذف</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Mobile Card View -->
+            <div class="row d-md-none">
+                {% for product in products %}
+                <div class="col-12 mb-3">
+                    <div class="product-card-mobile card">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <!-- Product Image -->
+                                <div class="col-3">
+                                    <div class="product-image">
+                                        {% if product.main_image %}
+                                        <img src="{{ product.main_image.url }}" 
+                                             class="img-fluid rounded" 
+                                             alt="{{ product.title }}">
+                                        {% else %}
+                                        <div class="no-image">
+                                            <i class="bi bi-image"></i>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <!-- Product Info -->
+                                <div class="col-6">
+                                    <h6 class="product-title mb-1">{{ product.title|truncatechars:30 }}</h6>
+                                    <div class="product-price mb-2">
+                                        <strong>{{ product.price|floatformat:2 }} درهم</strong>
+                                    </div>
+                                    <div class="product-meta">
+                                        <small class="text-muted">
+                                            <i class="bi bi-eye me-1"></i> {{ product.views }}
+                                            <i class="bi bi-calendar ms-2 me-1"></i> {{ product.created_at|date:"d/m/Y" }}
+                                        </small>
+                                    </div>
+                                </div>
+                                
+                                <!-- Actions -->
+                                <div class="col-3">
+                                    <div class="dropdown">
+                                        <button class="btn btn-outline-secondary btn-sm" 
+                                                type="button" 
+                                                data-bs-toggle="dropdown">
+                                            <i class="bi bi-three-dots"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li>
+                                                <a class="dropdown-item" href="{% url 'products:detail' product.id %}" target="_blank">
+                                                    <i class="bi bi-eye me-2"></i> عرض
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item" href="{% url 'products:update' product.id %}">
+                                                    <i class="bi bi-pencil me-2"></i> تعديل
+                                                </a>
+                                            </li>
+                                            {% if product.status == 'active' %}
+                                            <li>
+                                                <a class="dropdown-item" href="{% url 'products:change_status' product.id 'sold' %}" 
+                                                   onclick="return confirm('هل تريد وضع المنتج كـ \"تم البيع\"؟')">
+                                                    <i class="bi bi-check-lg me-2"></i> تم البيع
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item" href="{% url 'products:change_status' product.id 'inactive' %}" 
+                                                   onclick="return confirm('هل تريد تعطيل المنتج مؤقتاً؟')">
+                                                    <i class="bi bi-pause me-2"></i> تعطيل
+                                                </a>
+                                            </li>
+                                            {% elif product.status == 'sold' or product.status == 'inactive' %}
+                                            <li>
+                                                <a class="dropdown-item" href="{% url 'products:change_status' product.id 'active' %}" 
+                                                   onclick="return confirm('هل تريد إعادة تنشيط المنتج؟')">
+                                                    <i class="bi bi-arrow-clockwise me-2"></i> تنشيط
+                                                </a>
+                                            </li>
+                                            {% endif %}
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li>
+                                                <a class="dropdown-item text-danger" 
+                                                   href="#" 
+                                                   data-bs-toggle="modal" 
+                                                   data-bs-target="#deleteModal{{ product.id }}">
+                                                    <i class="bi bi-trash me-2"></i> حذف
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Empty State -->
+            {% else %}
+            <div class="empty-state text-center py-5">
+                <div class="empty-icon mb-4">
+                    <i class="bi bi-box display-1 text-muted"></i>
+                </div>
+                <h4 class="mb-3">لا توجد منتجات</h4>
+                <p class="text-muted mb-4">
+                    {% if status_filter and status_filter != 'all' %}
+                    لا توجد منتجات بحالة "{{ status_filter }}"
+                    {% else %}
+                    لم تقم بإضافة أي منتجات بعد
+                    {% endif %}
+                </p>
+                <a href="{% url 'products:create' %}" class="btn btn-primary btn-lg">
+                    <i class="bi bi-plus-circle me-2"></i> أضف أول منتج لك
+                </a>
+                <a href="{% url 'products:my_products' %}" class="btn btn-outline-secondary btn-lg ms-2">
+                    <i class="bi bi-arrow-repeat me-2"></i> عرض جميع المنتجات
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Tips Section -->
+        <div class="tips-section mt-5">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-lightbulb me-2"></i> نصائح لزيادة مبيعاتك
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="tip-item">
+                                <i class="bi bi-camera tip-icon"></i>
+                                <h6>صور عالية الجودة</h6>
+                                <p class="text-muted small">استخدم صوراً واضحة وجيدة الإضاءة للمنتج</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="tip-item">
+                                <i class="bi bi-text-paragraph tip-icon"></i>
+                                <h6>وصف دقيق</h6>
+                                <p class="text-muted small">أضف وصفاً مفصلاً يذكر جميع المميزات والعيوب</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="tip-item">
+                                <i class="bi bi-tag tip-icon"></i>
+                                <h6>سعر معقول</h6>
+                                <p class="text-muted small">حدد سعراً مناسباً يتناسب مع حالة المنتج</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .my-products-page {
+        min-height: 100vh;
+        background: #f8f9fa;
+    }
+    
+    /* Page Header */
+    .page-header {
+        padding: 2rem;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    
+    /* Stats Cards */
+    .stats-cards .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        transition: transform 0.3s;
+        height: 100%;
+    }
+    
+    .stats-cards .stat-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .stat-card.active {
+        background: linear-gradient(135deg, var(--primary-color) 0%, #3498db 100%);
+        color: white;
+    }
+    
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        background: rgba(255,255,255,0.2);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+    
+    .stat-card.active .stat-icon {
+        background: rgba(255,255,255,0.3);
+    }
+    
+    .stat-content h4 {
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+    
+    .stat-content p {
+        font-size: 0.9rem;
+        opacity: 0.8;
+        margin-bottom: 0;
+    }
+    
+    /* Filter Tabs */
+    .filter-tabs {
+        display: flex;
+        gap: 1rem;
+        overflow-x: auto;
+        padding-bottom: 0.5rem;
+    }
+    
+    .filter-tab {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        background: #f8f9fa;
+        color: #666;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: all 0.3s;
+        font-weight: 500;
+    }
+    
+    .filter-tab:hover {
+        background: #e9ecef;
+        color: var(--primary-color);
+    }
+    
+    .filter-tab.active {
+        background: var(--primary-color);
+        color: white;
+    }
+    
+    /* Table */
+    .table {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    
+    .table thead th {
+        border-bottom: 2px solid #f0f0f0;
+        font-weight: 600;
+        color: var(--dark-color);
+        background: #f8f9fa;
+        padding: 1rem 1.5rem;
+    }
+    
+    .table tbody td {
+        padding: 1rem 1.5rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .table tbody tr:hover {
+        background: #f8f9fa;
+    }
+    
+    /* Product Info in Table */
+    .product-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .product-image {
+        width: 60px;
+        height: 60px;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #f8f9fa;
+        flex-shrink: 0;
+    }
+    
+    .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .no-image {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #999;
+        font-size: 1.5rem;
+    }
+    
+    .product-details h6 {
+        margin-bottom: 0.25rem;
+        color: var(--dark-color);
+        font-weight: 600;
+    }
+    
+    /* Badges */
+    .badge {
+        padding: 0.35em 0.65em;
+        font-weight: 500;
+    }
+    
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+    
+    .action-buttons .btn {
+        width: 35px;
+        height: 35px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+    }
+    
+    /* Mobile Product Cards */
+    .product-card-mobile {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    
+    .product-card-mobile .product-image {
+        width: 70px;
+        height: 70px;
+    }
+    
+    .product-card-mobile .product-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+    
+    .product-card-mobile .product-price {
+        font-size: 0.9rem;
+    }
+    
+    .product-card-mobile .product-meta {
+        font-size: 0.8rem;
+    }
+    
+    /* Empty State */
+    .empty-state {
+        background: white;
+        padding: 3rem;
+        border-radius: 15px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    
+    .empty-icon {
+        color: #dee2e6;
+    }
+    
+    /* Tips Section */
+    .tip-item {
+        text-align: center;
+        padding: 1rem;
+    }
+    
+    .tip-icon {
+        font-size: 2rem;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+    }
+    
+    .tip-item h6 {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .page-header {
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .stats-cards .row {
+            gap: 1rem;
+        }
+        
+        .stat-card {
+            padding: 1rem;
+        }
+        
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            font-size: 1.25rem;
+        }
+        
+        .filter-tabs {
+            gap: 0.5rem;
+        }
+        
+        .filter-tab {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.9rem;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Search functionality
+        const searchInput = document.getElementById('searchProducts');
+        const searchBtn = document.getElementById('searchBtn');
+        const productRows = document.querySelectorAll('tbody tr, .product-card-mobile');
+        
+        function searchProducts() {
+            const searchTerm = searchInput.value.toLowerCase().trim();
+            let visibleCount = 0;
+            
+            productRows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            
+            // Show no results message
+            if (visibleCount === 0 && productRows.length > 0) {
+                const noResults = document.createElement('div');
+                noResults.className = 'alert alert-info text-center mt-3';
+                noResults.innerHTML = `
+                    <i class="bi bi-search display-4 d-block mb-3"></i>
+                    <h4>لا توجد نتائج</h4>
+                    <p class="text-muted">لم نجد أي منتجات تطابق بحثك: "${searchTerm}"</p>
+                    <button class="btn btn-outline-primary" onclick="clearSearch()">
+                        <i class="bi bi-x-circle me-2"></i> مسح البحث
+                    </button>
+                `;
+                
+                const productsContainer = document.querySelector('.products-container');
+                productsContainer.appendChild(noResults);
+            }
+        }
+        
+        window.clearSearch = function() {
+            searchInput.value = '';
+            searchProducts();
+        };
+        
+        if (searchInput && searchBtn) {
+            searchInput.addEventListener('input', searchProducts);
+            searchBtn.addEventListener('click', searchProducts);
+        }
+        
+        // Status change confirmation handled inline in onclick
+        
+        // Load statistics
+        function updateStatistics() {
+            // يمكن إضافة تحديث للإحصائيات عبر AJAX هنا
+            const statsCards = document.querySelectorAll('.stat-card');
+            statsCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    if (!this.classList.contains('active')) {
+                        statsCards.forEach(c => c.classList.remove('active'));
+                        this.classList.add('active');
+                    }
+                });
+            });
+        }
+        
+        updateStatistics();
+        
+        // Export products functionality
+        const exportBtn = document.createElement('button');
+        exportBtn.className = 'btn btn-outline-success mt-3';
+        exportBtn.innerHTML = '<i class="bi bi-download me-2"></i> تصدير المنتجات';
+        exportBtn.onclick = function() {
+            // يمكن إضافة وظيفة التصدير هنا
+            if (confirm('هل تريد تصدير قائمة منتجاتك إلى ملف Excel؟')) {
+                // محاكاة عملية التصدير
+                exportBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> جاري التصدير...';
+                exportBtn.disabled = true;
+                
+                setTimeout(() => {
+                    exportBtn.innerHTML = '<i class="bi bi-check-circle me-2"></i> تم التصدير';
+                    setTimeout(() => {
+                        exportBtn.innerHTML = '<i class="bi bi-download me-2"></i> تصدير المنتجات';
+                        exportBtn.disabled = false;
+                    }, 2000);
+                }, 1500);
+            }
+        };
+        
+        const tipsSection = document.querySelector('.tips-section .card-body');
+        if (tipsSection) {
+            const exportDiv = document.createElement('div');
+            exportDiv.className = 'text-center mt-4';
+            exportDiv.appendChild(exportBtn);
+            tipsSection.appendChild(exportDiv);
+        }
+        
+        // Bulk actions
+        const bulkActions = document.createElement('div');
+        bulkActions.className = 'bulk-actions mt-3 d-none';
+        bulkActions.innerHTML = `
+            <div class="card">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <p class="mb-0"><span id="selectedCount">0</span> منتج مختار</p>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <div class="btn-group">
+                                <button class="btn btn-outline-secondary btn-sm" onclick="bulkActivate()">
+                                    <i class="bi bi-play"></i> تنشيط
+                                </button>
+                                <button class="btn btn-outline-secondary btn-sm" onclick="bulkDeactivate()">
+                                    <i class="bi bi-pause"></i> تعطيل
+                                </button>
+                                <button class="btn btn-outline-danger btn-sm" onclick="bulkDelete()">
+                                    <i class="bi bi-trash"></i> حذف
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        const productsContainer = document.querySelector('.products-container');
+        if (productsContainer) {
+            productsContainer.insertBefore(bulkActions, productsContainer.firstChild);
+        }
+        
+        // Initialize bulk selection
+        initBulkSelection();
+    });
+    
+    // Bulk selection functions
+    let selectedProducts = [];
+    
+    function initBulkSelection() {
+        const checkboxes = document.querySelectorAll('.product-checkbox');
+        if (checkboxes.length === 0) {
+            // Add checkboxes to table rows
+            const rows = document.querySelectorAll('tbody tr');
+            rows.forEach((row, index) => {
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.className = 'form-check-input product-checkbox';
+                checkbox.value = index;
+                checkbox.style.marginLeft = '10px';
+                
+                const firstCell = row.querySelector('td:first-child .product-info');
+                if (firstCell) {
+                    firstCell.insertBefore(checkbox, firstCell.firstChild);
+                }
+                
+                checkbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        selectedProducts.push(this.value);
+                    } else {
+                        selectedProducts = selectedProducts.filter(id => id !== this.value);
+                    }
+                    updateBulkActions();
+                });
+            });
+        }
+    }
+    
+    function updateBulkActions() {
+        const bulkActions = document.querySelector('.bulk-actions');
+        const selectedCount = document.getElementById('selectedCount');
+        
+        if (selectedProducts.length > 0) {
+            bulkActions.classList.remove('d-none');
+            selectedCount.textContent = selectedProducts.length;
+        } else {
+            bulkActions.classList.add('d-none');
+        }
+    }
+    
+    function bulkActivate() {
+        if (selectedProducts.length > 0 && confirm(`هل تريد تنشيط ${selectedProducts.length} منتج؟`)) {
+            // Implement bulk activation
+            console.log('Activating products:', selectedProducts);
+        }
+    }
+    
+    function bulkDeactivate() {
+        if (selectedProducts.length > 0 && confirm(`هل تريد تعطيل ${selectedProducts.length} منتج؟`)) {
+            // Implement bulk deactivation
+            console.log('Deactivating products:', selectedProducts);
+        }
+    }
+    
+    function bulkDelete() {
+        if (selectedProducts.length > 0 && confirm(`هل تريد حذف ${selectedProducts.length} منتج؟`)) {
+            // Implement bulk deletion
+            console.log('Deleting products:', selectedProducts);
+        }
+    }
+</script>
+{% endblock %}

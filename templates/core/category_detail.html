@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ category.name_ar }} - السوق المغربي{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Category Header -->
+    <div class="category-header mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">الرئيسية</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'core:search' %}">الفئات</a></li>
+                        <li class="breadcrumb-item active">{{ category.name_ar }}</li>
+                    </ol>
+                </nav>
+                
+                <div class="d-flex align-items-center mb-3">
+                    <div class="category-icon me-3">
+                        <i class="bi bi-{{ category.icon|default:'tag' }} fs-1" style="color: var(--primary);"></i>
+                    </div>
+                    <div>
+                        <h1 class="h2 mb-1">{{ category.name_ar }}</h1>
+                        <p class="text-muted mb-0">{{ products.count }} منتج</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="{% url 'products:create' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-2"></i>أضف منتجاً
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Products -->
+    <div class="category-products">
+        {% if products %}
+        <div class="row g-3">
+            {% for product in products %}
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                {% include 'products/partials/product_card.html' with product=product %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox display-1 text-muted mb-4"></i>
+            <h4 class="mb-3">لا توجد منتجات في هذه الفئة</h4>
+            <p class="text-muted mb-4">كن أول من يعرض منتجاً في هذه الفئة</p>
+            <a href="{% url 'products:create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>أضف منتجاً
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .category-header {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+    
+    .breadcrumb {
+        background: transparent;
+        padding: 0;
+        margin-bottom: 1rem;
+    }
+    
+    .breadcrumb-item a {
+        color: var(--primary);
+        text-decoration: none;
+    }
+    
+    .breadcrumb-item.active {
+        color: #666;
+    }
+    
+    .category-icon {
+        width: 70px;
+        height: 70px;
+        background: #f8f9fa;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    @media (max-width: 768px) {
+        .category-header {
+            text-align: center;
+            padding: 1.5rem;
+        }
+        
+        .category-icon {
+            margin: 0 auto 1rem;
+        }
+        
+        .btn {
+            width: 100%;
+            margin-top: 1rem;
+        }
+    }
+</style>
+{% endblock %}

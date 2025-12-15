@@ -1,0 +1,889 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}المنتجات - السوق المغربي{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item active" aria-current="page">المنتجات</li>
+{% endblock %}
+
+{% block content %}
+<div class="products-page">
+    <!-- Hero Section -->
+    <div class="hero-section py-5 mb-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="display-5 fw-bold mb-3">اكتشف أفضل المنتجات</h1>
+                    <p class="lead mb-4">تصفح آلاف المنتجات الجديدة والمستعملة في جميع أنحاء المغرب</p>
+                    
+                    <!-- Quick Stats -->
+                    <div class="quick-stats">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="stat-item">
+                                    <i class="bi bi-box"></i>
+                                    <div>
+                                        <h4 class="mb-0">{{ products.paginator.count|default:"0" }}</h4>
+                                        <small>منتج متاح</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-item">
+                                    <i class="bi bi-shop"></i>
+                                    <div>
+                                        <h4 class="mb-0">{{ cities.count|default:"25" }}+</h4>
+                                        <small>مدينة مغربية</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-item">
+                                    <i class="bi bi-people"></i>
+                                    <div>
+                                        <h4 class="mb-0">{{ categories.count|default:"50" }}+</h4>
+                                        <small>فئة مختلفة</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="hero-image text-center">
+                        <img src="{% static 'images/shopping.svg' %}" alt="تسوق" class="img-fluid" style="max-height: 250px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <!-- Filters Sidebar -->
+            <div class="col-lg-3 mb-4">
+                <div class="filters-sidebar">
+                    <!-- Search Form -->
+                    <div class="filter-card mb-4">
+                        <h6 class="filter-title">
+                            <i class="bi bi-search me-2"></i>بحث
+                        </h6>
+                        <form method="GET" action="{% url 'products:list' %}">
+                            <div class="input-group mb-3">
+                                <input type="text" 
+                                       class="form-control" 
+                                       name="q" 
+                                       placeholder="ابحث عن منتج..."
+                                       value="{{ search_query }}">
+                                <button class="btn btn-primary" type="submit">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                            
+                            <!-- Category Filter -->
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">الفئة</label>
+                                <select class="form-select" name="category" onchange="this.form.submit()">
+                                    <option value="">جميع الفئات</option>
+                                    {% for category in categories %}
+                                    <option value="{{ category.id }}" 
+                                            {% if selected_category == category.id|stringformat:'i' %}selected{% endif %}>
+                                        {{ category.name_ar }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <!-- City Filter -->
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">المدينة</label>
+                                <select class="form-select" name="city" onchange="this.form.submit()">
+                                    <option value="">جميع المدن</option>
+                                    {% for city in cities %}
+                                    <option value="{{ city.id }}"
+                                            {% if selected_city == city.id|stringformat:'i' %}selected{% endif %}>
+                                        {{ city.name_ar }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <!-- Price Range -->
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">السعر (درهم)</label>
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <input type="number" 
+                                               class="form-control" 
+                                               name="price_min" 
+                                               placeholder="الحد الأدنى"
+                                               value="{{ price_min }}">
+                                    </div>
+                                    <div class="col-6">
+                                        <input type="number" 
+                                               class="form-control" 
+                                               name="price_max" 
+                                               placeholder="الحد الأقصى"
+                                               value="{{ price_max }}">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Apply Filters Button -->
+                            <button type="submit" class="btn btn-primary w-100 mb-2">
+                                <i class="bi bi-funnel me-2"></i>تطبيق الفلتر
+                            </button>
+                            
+                            <!-- Reset Filters -->
+                            <a href="{% url 'products:list' %}" class="btn btn-outline-secondary w-100">
+                                <i class="bi bi-x-circle me-2"></i>إعادة الضبط
+                            </a>
+                        </form>
+                    </div>
+                    
+                    <!-- Categories List -->
+                    <div class="filter-card">
+                        <h6 class="filter-title">
+                            <i class="bi bi-grid me-2"></i>الفئات
+                        </h6>
+                        <div class="categories-list">
+                            {% for category in categories|slice:":10" %}
+                            <a href="{% url 'products:list' %}?category={{ category.id }}" 
+                               class="category-item {% if selected_category == category.id|stringformat:'i' %}active{% endif %}">
+                                <i class="bi bi-{{ category.icon|default:'tag' }} me-2"></i>
+                                {{ category.name_ar }}
+                                <span class="badge bg-secondary float-start">{{ category.product_set.count|default:0 }}</span>
+                            </a>
+                            {% endfor %}
+                        </div>
+                        {% if categories.count > 10 %}
+                        <a href="#" class="btn btn-sm btn-link w-100 mt-2" data-bs-toggle="collapse" data-bs-target="#moreCategories">
+                            عرض المزيد <i class="bi bi-chevron-down"></i>
+                        </a>
+                        <div class="collapse mt-2" id="moreCategories">
+                            {% for category in categories|slice:"10:" %}
+                            <a href="{% url 'products:list' %}?category={{ category.id }}" 
+                               class="category-item d-block mb-1">
+                                <i class="bi bi-{{ category.icon|default:'tag' }} me-2"></i>
+                                {{ category.name_ar }}
+                            </a>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Quick Links -->
+                    {% if user.is_authenticated %}
+                    <div class="filter-card mt-4">
+                        <h6 class="filter-title">
+                            <i class="bi bi-lightning me-2"></i>إجراءات سريعة
+                        </h6>
+                        <a href="{% url 'products:create' %}" class="btn btn-success w-100 mb-2">
+                            <i class="bi bi-plus-circle me-2"></i>إضافة منتج
+                        </a>
+                        <a href="{% url 'products:my_products' %}" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-box me-2"></i>منتجاتي
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Products Grid -->
+            <div class="col-lg-9">
+                <!-- Products Header -->
+                <div class="products-header mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h4 class="mb-0">المنتجات المتاحة</h4>
+                            <p class="text-muted mb-0">
+                                عرض 
+                                <span class="fw-bold">{{ products.start_index }}-{{ products.end_index }}</span>
+                                من 
+                                <span class="fw-bold">{{ products.paginator.count }}</span>
+                                منتج
+                            </p>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <!-- Sort Options -->
+                            <div class="dropdown me-3">
+                                <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    <i class="bi bi-sort-down me-2"></i>ترتيب حسب
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="?sort=date_desc">الأحدث أولاً</a></li>
+                                    <li><a class="dropdown-item" href="?sort=price_asc">السعر: من الأقل للأعلى</a></li>
+                                    <li><a class="dropdown-item" href="?sort=price_desc">السعر: من الأعلى للأقل</a></li>
+                                    <li><a class="dropdown-item" href="?sort=views">الأكثر مشاهدة</a></li>
+                                </ul>
+                            </div>
+                            
+                            <!-- View Toggle -->
+                            <div class="btn-group" role="group">
+                                <input type="radio" class="btn-check" name="viewMode" id="gridView" autocomplete="off" checked>
+                                <label class="btn btn-outline-secondary" for="gridView" title="عرض شبكي">
+                                    <i class="bi bi-grid-3x3-gap"></i>
+                                </label>
+                                <input type="radio" class="btn-check" name="viewMode" id="listView" autocomplete="off">
+                                <label class="btn btn-outline-secondary" for="listView" title="عرض قائمة">
+                                    <i class="bi bi-list"></i>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Products Grid -->
+                {% if products %}
+                <div class="row" id="productsGrid">
+                    {% for product in products %}
+                    <div class="col-xl-3 col-lg-4 col-md-6 mb-4">
+                        <div class="product-card card h-100">
+                            <a href="{% url 'products:detail' product.id %}" class="card-link">
+                                <!-- Product Image -->
+                                <div class="product-image">
+                                    {% if product.main_image %}
+                                    <img src="{{ product.main_image.url }}" 
+                                         class="card-img-top" 
+                                         alt="{{ product.title }}"
+                                         loading="lazy">
+                                    {% else %}
+                                    <div class="no-image-placeholder">
+                                        <i class="bi bi-image"></i>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <!-- Product Status -->
+                                    {% if product.status == 'sold' %}
+                                    <div class="product-badge sold">
+                                        <i class="bi bi-check-circle"></i> تم البيع
+                                    </div>
+                                    {% elif product.status == 'inactive' %}
+                                    <div class="product-badge inactive">
+                                        <i class="bi bi-x-circle"></i> غير نشط
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <!-- Quick Actions -->
+                                    {% if user == product.seller %}
+                                    <div class="product-actions">
+                                        <a href="{% url 'products:update' product.id %}" class="btn btn-sm btn-warning">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Product Info -->
+                                <div class="card-body">
+                                    <!-- Category -->
+                                    <div class="product-category mb-2">
+                                        <small class="text-muted">
+                                            <i class="bi bi-{{ product.category.icon|default:'tag' }} me-1"></i>
+                                            {{ product.category.name_ar|default:"غير محدد" }}
+                                        </small>
+                                    </div>
+                                    
+                                    <!-- Title -->
+                                    <h6 class="card-title product-title">{{ product.title }}</h6>
+                                    
+                                    <!-- Price -->
+                                    <div class="product-price">
+                                        <span class="price">{{ product.price|floatformat:2 }} درهم</span>
+                                    </div>
+                                    
+                                    <!-- Location & Views -->
+                                    <div class="product-meta mt-2">
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <small class="text-muted">
+                                                    <i class="bi bi-geo-alt"></i>
+                                                    {{ product.city.name_ar|default:"غير محدد" }}
+                                                </small>
+                                            </div>
+                                            <div class="col-6 text-end">
+                                                <small class="text-muted">
+                                                    <i class="bi bi-eye"></i>
+                                                    {{ product.views }}
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Card Footer -->
+                                <div class="card-footer bg-transparent border-top-0 pt-0">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <!-- Seller Info -->
+                                        <div class="seller-info">
+                                            <small class="text-muted">
+                                                <i class="bi bi-person"></i>
+                                                {{ product.seller.username }}
+                                            </small>
+                                        </div>
+                                        
+                                        <!-- Date -->
+                                        <div class="date-info">
+                                            <small class="text-muted">
+                                                <i class="bi bi-clock"></i>
+                                                {{ product.created_at|timesince }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Pagination -->
+                {% if products.has_other_pages %}
+                <nav aria-label="Page navigation" class="mt-5">
+                    <ul class="pagination justify-content-center">
+                        {% if products.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ products.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link"><i class="bi bi-chevron-right"></i></span>
+                        </li>
+                        {% endif %}
+                        
+                        {% for num in products.paginator.page_range %}
+                            {% if products.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                            {% elif num > products.number|add:'-3' and num < products.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{% if search_query %}&q={{ search_query }}{% endif %}">{{ num }}</a>
+                            </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if products.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ products.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link"><i class="bi bi-chevron-left"></i></span>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+                
+                {% else %}
+                <!-- No Products Found -->
+                <div class="text-center py-5">
+                    <div class="empty-state">
+                        <i class="bi bi-search display-1 text-muted"></i>
+                        <h4 class="mt-3">لا توجد منتجات</h4>
+                        <p class="text-muted">لم نجد أي منتجات تطابق بحثك</p>
+                        {% if search_query or selected_category or selected_city %}
+                        <a href="{% url 'products:list' %}" class="btn btn-primary mt-2">
+                            <i class="bi bi-arrow-repeat me-2"></i>عرض جميع المنتجات
+                        </a>
+                        {% elif not user.is_authenticated %}
+                        <a href="{% url 'accounts:register' %}" class="btn btn-success mt-2">
+                            <i class="bi bi-person-plus me-2"></i>انضم وابدأ البيع
+                        </a>
+                        {% else %}
+                        <a href="{% url 'products:create' %}" class="btn btn-success mt-2">
+                            <i class="bi bi-plus-circle me-2"></i>أضف أول منتج لك
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .products-page {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+    }
+    
+    /* Hero Section */
+    .hero-section {
+        background: linear-gradient(135deg, var(--primary-color) 0%, #3498db 100%);
+        color: white;
+        border-radius: 0 0 40px 40px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 100%;
+        height: 100%;
+        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    
+    .quick-stats {
+        margin-top: 2rem;
+    }
+    
+    .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .stat-item i {
+        font-size: 2rem;
+        opacity: 0.8;
+    }
+    
+    .stat-item h4 {
+        font-weight: 700;
+        color: white;
+    }
+    
+    .stat-item small {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 0.8rem;
+    }
+    
+    /* Filters Sidebar */
+    .filters-sidebar {
+        position: sticky;
+        top: 100px;
+    }
+    
+    .filter-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        margin-bottom: 1.5rem;
+    }
+    
+    .filter-title {
+        color: var(--primary-color);
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+    }
+    
+    .categories-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    
+    .categories-list::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    .categories-list::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 3px;
+    }
+    
+    .categories-list::-webkit-scrollbar-thumb {
+        background: var(--primary-color);
+        border-radius: 3px;
+    }
+    
+    .category-item {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.5rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        color: #666;
+        text-decoration: none;
+        transition: all 0.3s;
+        position: relative;
+    }
+    
+    .category-item:hover {
+        background: var(--primary-color);
+        color: white;
+        transform: translateX(-5px);
+    }
+    
+    .category-item.active {
+        background: var(--primary-color);
+        color: white;
+        font-weight: 600;
+    }
+    
+    .category-item .badge {
+        background: rgba(255, 255, 255, 0.2);
+        color: inherit;
+    }
+    
+    /* Products Grid */
+    .products-header {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    
+    /* Product Card */
+    .product-card {
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+        transition: all 0.3s;
+        position: relative;
+    }
+    
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .product-card .card-link {
+        text-decoration: none;
+        color: inherit;
+    }
+    
+    .product-image {
+        height: 200px;
+        position: relative;
+        overflow: hidden;
+        background: #f8f9fa;
+    }
+    
+    .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s;
+    }
+    
+    .product-card:hover .product-image img {
+        transform: scale(1.05);
+    }
+    
+    .no-image-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+        color: #666;
+    }
+    
+    .no-image-placeholder i {
+        font-size: 3rem;
+    }
+    
+    .product-badge {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        z-index: 2;
+    }
+    
+    .product-badge.sold {
+        background: var(--success-color);
+        color: white;
+    }
+    
+    .product-badge.inactive {
+        background: var(--danger-color);
+        color: white;
+    }
+    
+    .product-actions {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        opacity: 0;
+        transition: opacity 0.3s;
+        z-index: 2;
+    }
+    
+    .product-card:hover .product-actions {
+        opacity: 1;
+    }
+    
+    .product-actions .btn {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+    }
+    
+    .card-body {
+        padding: 1.25rem;
+    }
+    
+    .product-category {
+        font-size: 0.85rem;
+    }
+    
+    .product-title {
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        height: 50px;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        color: var(--dark-color);
+    }
+    
+    .product-price {
+        margin-bottom: 1rem;
+    }
+    
+    .product-price .price {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--secondary-color);
+    }
+    
+    .product-meta {
+        font-size: 0.85rem;
+    }
+    
+    .seller-info, .date-info {
+        font-size: 0.8rem;
+    }
+    
+    /* Empty State */
+    .empty-state {
+        padding: 3rem;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    
+    .empty-state i {
+        color: #dee2e6;
+    }
+    
+    /* Pagination */
+    .pagination {
+        gap: 0.5rem;
+    }
+    
+    .page-link {
+        border: none;
+        border-radius: 8px !important;
+        color: var(--primary-color);
+        font-weight: 500;
+        padding: 0.5rem 1rem;
+    }
+    
+    .page-link:hover {
+        background: rgba(44, 62, 80, 0.1);
+        color: var(--primary-color);
+    }
+    
+    .page-item.active .page-link {
+        background: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+    
+    /* Responsive */
+    @media (max-width: 992px) {
+        .filters-sidebar {
+            position: static;
+            margin-bottom: 2rem;
+        }
+        
+        .hero-section {
+            border-radius: 0 0 30px 30px;
+        }
+        
+        .hero-section .display-5 {
+            font-size: 2rem;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .product-image {
+            height: 150px;
+        }
+        
+        .products-header {
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .stat-item {
+            flex-direction: column;
+            text-align: center;
+            gap: 0.5rem;
+        }
+    }
+    
+    /* Animation for products */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .product-card {
+        animation: fadeInUp 0.5s ease;
+        animation-fill-mode: both;
+    }
+    
+    .product-card:nth-child(2) { animation-delay: 0.1s; }
+    .product-card:nth-child(3) { animation-delay: 0.2s; }
+    .product-card:nth-child(4) { animation-delay: 0.3s; }
+    .product-card:nth-child(5) { animation-delay: 0.4s; }
+    .product-card:nth-child(6) { animation-delay: 0.5s; }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // View Mode Toggle
+        const gridView = document.getElementById('gridView');
+        const listView = document.getElementById('listView');
+        const productsGrid = document.getElementById('productsGrid');
+        
+        gridView.addEventListener('change', function() {
+            if (this.checked) {
+                productsGrid.classList.remove('list-view');
+                productsGrid.classList.add('grid-view');
+                updateProductCardsForGridView();
+            }
+        });
+        
+        listView.addEventListener('change', function() {
+            if (this.checked) {
+                productsGrid.classList.remove('grid-view');
+                productsGrid.classList.add('list-view');
+                updateProductCardsForListView();
+            }
+        });
+        
+        function updateProductCardsForGridView() {
+            productsGrid.className = 'row';
+            document.querySelectorAll('.product-card').forEach(card => {
+                card.parentElement.className = 'col-xl-3 col-lg-4 col-md-6 mb-4';
+                card.querySelector('.product-image').style.height = '200px';
+                card.querySelector('.product-title').style.height = '50px';
+            });
+        }
+        
+        function updateProductCardsForListView() {
+            productsGrid.className = 'row list-view';
+            document.querySelectorAll('.product-card').forEach(card => {
+                card.parentElement.className = 'col-12 mb-4';
+                card.style.display = 'flex';
+                card.style.flexDirection = 'row';
+                card.querySelector('.product-image').style.width = '250px';
+                card.querySelector('.product-image').style.height = 'auto';
+                card.querySelector('.product-image').style.flexShrink = '0';
+                card.querySelector('.card-body').style.flex = '1';
+                card.querySelector('.product-title').style.height = 'auto';
+                card.querySelector('.product-title').style['-webkit-line-clamp'] = '3';
+            });
+        }
+        
+        // Price range validation
+        const priceMin = document.querySelector('input[name="price_min"]');
+        const priceMax = document.querySelector('input[name="price_max"]');
+        
+        if (priceMin && priceMax) {
+            priceMin.addEventListener('input', function() {
+                if (parseInt(this.value) < 0) {
+                    this.value = 0;
+                }
+            });
+            
+            priceMax.addEventListener('input', function() {
+                if (parseInt(this.value) < 0) {
+                    this.value = 0;
+                }
+            });
+        }
+        
+        // Category count loader (optional)
+        function loadCategoryCounts() {
+            fetch('{% url "products:product_counts" %}')
+                .then(response => response.json())
+                .then(data => {
+                    data.forEach(category => {
+                        const badge = document.querySelector(`.category-item[href*="category=${category.id}"] .badge`);
+                        if (badge) {
+                            badge.textContent = category.product_count;
+                        }
+                    });
+                })
+                .catch(error => console.error('Error loading category counts:', error));
+        }
+        
+        // Load category counts after page load
+        setTimeout(loadCategoryCounts, 1000);
+        
+        // Lazy loading for product images
+        const productImages = document.querySelectorAll('.product-image img');
+        
+        const imageObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const img = entry.target;
+                    const src = img.getAttribute('data-src');
+                    if (src) {
+                        img.src = src;
+                        img.removeAttribute('data-src');
+                    }
+                    observer.unobserve(img);
+                }
+            });
+        });
+        
+        productImages.forEach(img => {
+            if (img.complete) {
+                if (img.naturalHeight === 0) {
+                    // Image failed to load
+                    img.src = '{% static "images/placeholder.png" %}';
+                }
+            } else {
+                img.addEventListener('load', function() {
+                    this.classList.add('loaded');
+                });
+                img.addEventListener('error', function() {
+                    this.src = '{% static "images/placeholder.png" %}';
+                });
+            }
+            
+            imageObserver.observe(img);
+        });
+    });
+</script>
+{% endblock %}

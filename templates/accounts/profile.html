@@ -1,0 +1,1473 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}الملف الشخصي - {{ user.username }}{% endblock %}
+
+{% block content %}
+<div class="profile-container py-5">
+    <div class="container">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-lg-3 mb-4">
+                <div class="profile-sidebar">
+                    <!-- User Info -->
+                    <div class="user-info text-center mb-4">
+                        <div class="user-avatar mb-3">
+                            {% if user.userprofile.profile_picture %}
+                            <img src="{{ user.userprofile.profile_picture.url }}" 
+                                 alt="{{ user.username }}" 
+                                 class="img-fluid rounded-circle"
+                                 id="profileImage">
+                            {% else %}
+                            <div class="avatar-placeholder" id="avatarPlaceholder">
+                                <i class="bi bi-person-circle"></i>
+                            </div>
+                            {% endif %}
+                            <button class="avatar-edit" data-bs-toggle="modal" data-bs-target="#avatarModal">
+                                <i class="bi bi-camera"></i>
+                            </button>
+                        </div>
+                        <h5 class="user-name mb-1">{{ user.get_full_name|default:user.username }}</h5>
+                        <p class="user-email text-muted small">{{ user.email }}</p>
+                        <div class="user-badges">
+                            <span class="badge bg-primary">مستخدم منذ {{ user.date_joined|date:"Y/m" }}</span>
+                            {% if user.is_verified %}
+                            <span class="badge bg-success mt-2">حساب موثق</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Navigation -->
+                    <nav class="profile-nav">
+                        <div class="nav flex-column">
+                            <a class="nav-link active" href="#personal-info">
+                                <i class="bi bi-person me-2"></i>المعلومات الشخصية
+                            </a>
+                            <a class="nav-link" href="#contact-info">
+                                <i class="bi bi-telephone me-2"></i>معلومات التواصل
+                            </a>
+                            <a class="nav-link" href="#security">
+                                <i class="bi bi-shield-lock me-2"></i>الأمان
+                            </a>
+                            <a class="nav-link" href="#preferences">
+                                <i class="bi bi-gear me-2"></i>الإعدادات
+                            </a>
+                            <hr class="my-2">
+                            <a class="nav-link" href="{% url 'products:my_products' %}">
+                                <i class="bi bi-box me-2"></i>إعلاناتي
+                                <span class="badge bg-primary float-start">{{ user.products.count }}</span>
+                            </a>
+                            <a class="nav-link" href="{% url 'products:create' %}">
+                                <i class="bi bi-plus-circle me-2"></i>إضافة إعلان جديد
+                            </a>
+                            <hr class="my-2">
+                            <a class="nav-link" href="{% url 'accounts:public_profile' user.username %}" target="_blank">
+                                <i class="bi bi-eye me-2"></i>معاينة ملفي الشخصي
+                            </a>
+                            <hr class="my-2">
+                            <a class="nav-link text-danger" href="{% url 'accounts:delete_account' %}">
+                                <i class="bi bi-trash me-2"></i>حذف الحساب
+                            </a>
+                        </div>
+                    </nav>
+                    
+                    <!-- Stats -->
+                    <div class="profile-stats mt-4">
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="bi bi-box"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-number">{{ total_products }}</div>
+                                <div class="stat-label">منتج</div>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="bi bi-eye"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-number">{{ total_views }}</div>
+                                <div class="stat-label">مشاهدة</div>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="bi bi-star"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-number">4.8</div>
+                                <div class="stat-label">تقييم</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- WhatsApp Status -->
+                    <div class="whatsapp-status mt-4 p-3 bg-light rounded">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-whatsapp text-success fs-4"></i>
+                            <div class="ms-2">
+                                <small class="d-block fw-bold">حالة واتساب</small>
+                                {% if user.userprofile.whatsapp_number %}
+                                <small class="text-muted d-block">متاح: {{ user.userprofile.whatsapp_number }}</small>
+                                <a href="https://wa.me/{{ user.userprofile.whatsapp_number|cut:' '|cut:'+' }}" 
+                                   target="_blank" 
+                                   class="btn btn-sm btn-success mt-1">
+                                    <i class="bi bi-whatsapp me-1"></i>اختبار
+                                </a>
+                                {% else %}
+                                <small class="text-danger d-block">غير مضبوط</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="col-lg-9">
+                <!-- Messages -->
+                {% if messages %}
+                <div class="alert-container mb-4">
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                        <i class="bi {% if message.tags == 'success' %}bi-check-circle{% elif message.tags == 'error' %}bi-x-circle{% elif message.tags == 'warning' %}bi-exclamation-triangle{% else %}bi-info-circle{% endif %} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <!-- Personal Info -->
+                <div class="profile-section active" id="personal-info">
+                    <div class="section-header mb-4">
+                        <h4 class="section-title">
+                            <i class="bi bi-person me-2"></i>المعلومات الشخصية
+                        </h4>
+                        <p class="section-subtitle text-muted">قم بتحديث معلوماتك الشخصية هنا</p>
+                    </div>
+                    
+                    <form method="post" enctype="multipart/form-data" id="personalInfoForm">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update_personal_info">
+                        
+                        <div class="profile-form">
+                            <div class="row g-3">
+                                <!-- First Name -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="first_name" class="form-label">الاسم الأول</label>
+                                        <input type="text" 
+                                               class="form-control" 
+                                               id="first_name" 
+                                               name="first_name" 
+                                               value="{{ user.first_name }}">
+                                    </div>
+                                </div>
+                                
+                                <!-- Last Name -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="last_name" class="form-label">الاسم الأخير</label>
+                                        <input type="text" 
+                                               class="form-control" 
+                                               id="last_name" 
+                                               name="last_name" 
+                                               value="{{ user.last_name }}">
+                                    </div>
+                                </div>
+                                
+                                <!-- Email -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="email" class="form-label">البريد الإلكتروني</label>
+                                        <input type="email" 
+                                               class="form-control" 
+                                               id="email" 
+                                               name="email" 
+                                               value="{{ user.email }}"
+                                               required>
+                                        <div class="form-text">
+                                            <i class="bi bi-info-circle me-1"></i>
+                                            سيتم استخدام هذا البريد للتواصل
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Username -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="username" class="form-label">اسم المستخدم</label>
+                                        <input type="text" 
+                                               class="form-control" 
+                                               id="username" 
+                                               name="username" 
+                                               value="{{ user.username }}"
+                                               disabled>
+                                        <div class="form-text">
+                                            <i class="bi bi-lock me-1"></i>
+                                            لا يمكن تغيير اسم المستخدم
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Bio -->
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label for="bio" class="form-label">نبذة عني</label>
+                                        <textarea class="form-control" 
+                                                  id="bio" 
+                                                  name="bio" 
+                                                  rows="3"
+                                                  placeholder="أخبرنا عن نفسك، اهتماماتك، خبراتك...">{{ user.userprofile.bio|default:'' }}</textarea>
+                                        <div class="form-text">
+                                            سيظهر هذا الوصف في صفحة منتجاتك
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions mt-4">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-lg me-2"></i>حفظ التغييرات
+                                </button>
+                                <button type="reset" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-clockwise me-2"></i>إعادة تعيين
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Contact Info -->
+                <div class="profile-section" id="contact-info">
+                    <div class="section-header mb-4">
+                        <h4 class="section-title">
+                            <i class="bi bi-telephone me-2"></i>معلومات التواصل
+                        </h4>
+                        <p class="section-subtitle text-muted">معلومات الاتصال الخاصة بك</p>
+                    </div>
+                    
+                    <form method="post" id="contactInfoForm">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update_contact_info">
+                        
+                        <div class="contact-info">
+                            <div class="row g-3">
+                                <!-- Phone -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="phone_number" class="form-label">
+                                            <i class="bi bi-phone me-1"></i>رقم الهاتف
+                                        </label>
+                                        <input type="tel" 
+                                               class="form-control" 
+                                               id="phone_number" 
+                                               name="phone_number" 
+                                               value="{{ user.phone_number }}"
+                                               pattern="[0-9]{10}"
+                                               placeholder="مثال: 0612345678"
+                                               required>
+                                        <div class="form-text">
+                                            رقم هاتف مغربي صالح (10 أرقام)
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- WhatsApp -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="whatsapp_number" class="form-label">
+                                            <i class="bi bi-whatsapp me-1"></i>واتساب (اختياري)
+                                        </label>
+                                        <input type="tel" 
+                                               class="form-control" 
+                                               id="whatsapp_number" 
+                                               name="whatsapp_number" 
+                                               value="{{ user.userprofile.whatsapp_number|default:'' }}"
+                                               pattern="[0-9]{10,12}"
+                                               placeholder="مثال: 0612345678">
+                                        <div class="form-text">
+                                            سيظهر هذا الرقم للمشترين للتواصل عبر واتساب
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- City -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="city" class="form-label">
+                                            <i class="bi bi-geo-alt me-1"></i>المدينة
+                                        </label>
+                                        <select class="form-select" id="city" name="city">
+                                            <option value="">اختر مدينتك</option>
+                                            {% for city in cities %}
+                                            <option value="{{ city.id }}" 
+                                                    {% if user.userprofile.city.id == city.id %}selected{% endif %}>
+                                                {{ city.name_ar }}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <!-- Address -->
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="address" class="form-label">
+                                            <i class="bi bi-house me-1"></i>العنوان (اختياري)
+                                        </label>
+                                        <input type="text" 
+                                               class="form-control" 
+                                               id="address" 
+                                               name="address" 
+                                               value="{{ user.userprofile.address|default:'' }}"
+                                               placeholder="العنوان التفصيلي">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- WhatsApp Test -->
+                            {% if user.userprofile.whatsapp_number %}
+                            <div class="whatsapp-test mt-4 p-3 bg-light rounded">
+                                <h6 class="mb-3">
+                                    <i class="bi bi-whatsapp text-success me-2"></i>اختبار وصلة واتساب
+                                </h6>
+                                <div class="mb-3">
+                                    <label class="form-label">رسالة تجريبية:</label>
+                                    <textarea class="form-control" id="testWhatsAppMessage" rows="2">
+مرحبا، أنا {{ user.username }} أرغب في اختبار نظام المراسلة في منصتي.
+                                    </textarea>
+                                </div>
+                                <button type="button" class="btn btn-outline-success" onclick="testWhatsApp()">
+                                    <i class="bi bi-whatsapp me-2"></i>اختبار إرسال رسالة
+                                </button>
+                                <p class="text-muted small mt-2">
+                                    سيتم فتح واتساب مع رسالة تجريبية لاختبار النظام
+                                </p>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="form-actions mt-4">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-lg me-2"></i>حفظ التغييرات
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    
+                    <!-- Contact Display -->
+                    <div class="contact-display mt-5">
+                        <h6 class="mb-3">معلومات التواصل الحالية:</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="info-card">
+                                    <div class="info-icon">
+                                        <i class="bi bi-phone"></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <h6>رقم الهاتف</h6>
+                                        <p id="display-phone">{{ user.phone_number|default:'غير محدد' }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <div class="info-card">
+                                    <div class="info-icon">
+                                        <i class="bi bi-whatsapp"></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <h6>واتساب</h6>
+                                        <p id="display-whatsapp">{{ user.userprofile.whatsapp_number|default:'غير محدد' }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <div class="info-card">
+                                    <div class="info-icon">
+                                        <i class="bi bi-geo-alt"></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <h6>المدينة</h6>
+                                        <p id="display-city">{{ user.userprofile.city.name_ar|default:'غير محدد' }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <div class="info-card">
+                                    <div class="info-icon">
+                                        <i class="bi bi-calendar"></i>
+                                    </div>
+                                    <div class="info-content">
+                                        <h6>تاريخ الانضمام</h6>
+                                        <p>{{ user.date_joined|date:"d/m/Y" }}</p>
+                                        <span class="badge bg-secondary">مستخدم منذ {{ user.date_joined|timesince }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Security -->
+                <div class="profile-section" id="security">
+                    <div class="section-header mb-4">
+                        <h4 class="section-title">
+                            <i class="bi bi-shield-lock me-2"></i>الأمان
+                        </h4>
+                        <p class="section-subtitle text-muted">إدارة كلمة المرور وإعدادات الأمان</p>
+                    </div>
+                    
+                    <div class="security-settings">
+                        <!-- Change Password -->
+                        <div class="setting-card mb-4">
+                            <div class="setting-header">
+                                <h6>تغيير كلمة المرور</h6>
+                                <p class="text-muted small">يُنصح بتغيير كلمة المرور بانتظام</p>
+                            </div>
+                            <div class="setting-body">
+                                <a href="{% url 'accounts:change_password' %}" class="btn btn-primary">
+                                    <i class="bi bi-key me-2"></i>تغيير كلمة المرور
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <!-- Two Factor Auth -->
+                        <div class="setting-card mb-4">
+                            <div class="setting-header">
+                                <h6>المصادقة الثنائية</h6>
+                                <p class="text-muted small">إضافة طبقة أمان إضافية لحسابك</p>
+                            </div>
+                            <div class="setting-body">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="twoFactor">
+                                    <label class="form-check-label" for="twoFactor">
+                                        تفعيل المصادقة الثنائية
+                                    </label>
+                                </div>
+                                <p class="text-muted small mt-2">
+                                    ستتلقى رمز تحقق على هاتفك عند تسجيل الدخول من جهاز جديد
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- Login Sessions -->
+                        <div class="setting-card">
+                            <div class="setting-header">
+                                <h6>جلسات تسجيل الدخول النشطة</h6>
+                                <p class="text-muted small">إدارة الأجهزة المتصلة بحسابك</p>
+                            </div>
+                            <div class="setting-body">
+                                <div class="sessions-list">
+                                    <div class="session-item">
+                                        <div class="session-info">
+                                            <i class="bi bi-laptop session-icon"></i>
+                                            <div>
+                                                <h6>جهازك الحالي</h6>
+                                                <p class="text-muted small">
+                                                    {{ request.META.HTTP_USER_AGENT|truncatechars:50 }}
+                                                    <br>
+                                                    آخر نشاط: الآن
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <span class="badge bg-success">نشط</span>
+                                    </div>
+                                </div>
+                                <button class="btn btn-sm btn-outline-danger mt-3" onclick="logoutOtherDevices()">
+                                    <i class="bi bi-laptop me-1"></i>تسجيل الخروج من جميع الأجهزة الأخرى
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Preferences -->
+                <div class="profile-section" id="preferences">
+                    <div class="section-header mb-4">
+                        <h4 class="section-title">
+                            <i class="bi bi-gear me-2"></i>الإعدادات
+                        </h4>
+                        <p class="section-subtitle text-muted">تخصيص تجربتك على المنصة</p>
+                    </div>
+                    
+                    <form method="post" id="preferencesForm">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update_preferences">
+                        
+                        <div class="preferences-settings">
+                            <div class="row">
+                                <!-- Notifications -->
+                                <div class="col-md-6 mb-4">
+                                    <div class="preference-card">
+                                        <h6 class="mb-3">
+                                            <i class="bi bi-bell me-2"></i>الإشعارات
+                                        </h6>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="notifyMessages" name="notify_messages" 
+                                                   {% if user.userprofile.notify_messages %}checked{% endif %}>
+                                            <label class="form-check-label" for="notifyMessages">
+                                                إشعارات الرسائل
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="notifySales" name="notify_sales"
+                                                   {% if user.userprofile.notify_sales %}checked{% endif %}>
+                                            <label class="form-check-label" for="notifySales">
+                                                إشعارات المبيعات والعروض
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="notifyPromo" name="notify_promo"
+                                                   {% if user.userprofile.notify_promo %}checked{% endif %}>
+                                            <label class="form-check-label" for="notifyPromo">
+                                                العروض الترويجية
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="notifyUpdates" name="notify_updates"
+                                                   {% if user.userprofile.notify_updates %}checked{% endif %}>
+                                            <label class="form-check-label" for="notifyUpdates">
+                                                تحديثات المنصة
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Privacy -->
+                                <div class="col-md-6 mb-4">
+                                    <div class="preference-card">
+                                        <h6 class="mb-3">
+                                            <i class="bi bi-shield me-2"></i>الخصوصية
+                                        </h6>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="profilePublic" name="profile_public"
+                                                   {% if user.userprofile.profile_public %}checked{% endif %}>
+                                            <label class="form-check-label" for="profilePublic">
+                                                ملفي الشخصي عام
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="showPhone" name="show_phone"
+                                                   {% if user.userprofile.show_phone %}checked{% endif %}>
+                                            <label class="form-check-label" for="showPhone">
+                                                إظهار رقم هاتفي في الإعلانات
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="showEmail" name="show_email"
+                                                   {% if user.userprofile.show_email %}checked{% endif %}>
+                                            <label class="form-check-label" for="showEmail">
+                                                إظهار بريدي الإلكتروني
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="showLocation" name="show_location"
+                                                   {% if user.userprofile.show_location %}checked{% endif %}>
+                                            <label class="form-check-label" for="showLocation">
+                                                إظهار موقعي الجغرافي
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Language & Currency -->
+                                <div class="col-12 mb-4">
+                                    <div class="preference-card">
+                                        <h6 class="mb-3">
+                                            <i class="bi bi-globe me-2"></i>اللغة والعملة
+                                        </h6>
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="language" class="form-label">اللغة المفضلة</label>
+                                                    <select class="form-select" id="language" name="language">
+                                                        <option value="ar" {% if user.userprofile.language == 'ar' %}selected{% endif %}>العربية</option>
+                                                        <option value="fr" {% if user.userprofile.language == 'fr' %}selected{% endif %}>الفرنسية</option>
+                                                        <option value="en" {% if user.userprofile.language == 'en' %}selected{% endif %}>الإنجليزية</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="currency" class="form-label">العملة</label>
+                                                    <select class="form-select" id="currency" name="currency">
+                                                        <option value="MAD" {% if user.userprofile.currency == 'MAD' %}selected{% endif %}>درهم مغربي (MAD)</option>
+                                                        <option value="USD" {% if user.userprofile.currency == 'USD' %}selected{% endif %}>دولار أمريكي (USD)</option>
+                                                        <option value="EUR" {% if user.userprofile.currency == 'EUR' %}selected{% endif %}>يورو (EUR)</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save me-2"></i>حفظ الإعدادات
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Avatar Modal -->
+<div class="modal fade" id="avatarModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تغيير الصورة الشخصية</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="post" enctype="multipart/form-data" id="avatarForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="upload_avatar">
+                    
+                    <div class="avatar-upload">
+                        <div class="upload-area" id="uploadArea">
+                            <i class="bi bi-cloud-arrow-up upload-icon"></i>
+                            <p>اسحب وأفلت الصورة هنا أو انقر للاختيار</p>
+                            <p class="text-muted small mt-2">الحجم الأقصى: 2MB • الأنواع: JPG, PNG, GIF</p>
+                            <input type="file" name="profile_picture" id="profile_picture" accept="image/*" hidden>
+                        </div>
+                        <div class="avatar-preview mt-4 text-center" id="avatarPreview"></div>
+                        
+                        <!-- Crop Area -->
+                        <div class="crop-area mt-4" id="cropArea" style="display: none;">
+                            <h6 class="text-center mb-3">قص الصورة</h6>
+                            <div class="crop-container" style="max-height: 300px; overflow: hidden;">
+                                <img id="cropImage" src="" alt="Crop Preview" style="max-width: 100%;">
+                            </div>
+                            <div class="crop-controls mt-3 text-center">
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="rotateImage(-90)">
+                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-primary btn-sm mx-2" onclick="rotateImage(90)">
+                                    <i class="bi bi-arrow-clockwise"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="resetCrop()">
+                                    <i class="bi bi-arrow-clockwise"></i> إعادة تعيين
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-primary" id="saveAvatarBtn" disabled onclick="saveAvatar()">
+                    <i class="bi bi-save me-2"></i>حفظ الصورة
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .profile-container {
+        background: #f8f9fa;
+        min-height: calc(100vh - 200px);
+    }
+    
+    /* Sidebar */
+    .profile-sidebar {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        position: sticky;
+        top: 100px;
+    }
+    
+    .user-avatar {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        margin: 0 auto;
+    }
+    
+    .user-avatar img {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 5px solid #f8f9fa;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+    
+    .avatar-placeholder {
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, var(--primary) 0%, #3498db 100%);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        border: 5px solid #f8f9fa;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+    
+    .avatar-edit {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 40px;
+        height: 40px;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    
+    .avatar-edit:hover {
+        background: var(--secondary);
+        transform: scale(1.1);
+    }
+    
+    .user-name {
+        font-weight: 700;
+        color: var(--primary);
+    }
+    
+    .profile-nav .nav-link {
+        padding: 0.75rem 1rem;
+        color: #666;
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    
+    .profile-nav .nav-link:hover,
+    .profile-nav .nav-link.active {
+        background: var(--primary);
+        color: white;
+        padding-right: 1.5rem;
+    }
+    
+    .profile-nav .nav-link i {
+        width: 20px;
+        text-align: center;
+    }
+    
+    .profile-nav .nav-link .badge {
+        font-size: 0.7rem;
+        padding: 0.25rem 0.5rem;
+    }
+    
+    .profile-nav .nav-link.text-danger:hover {
+        background: #dc3545;
+    }
+    
+    /* Stats */
+    .profile-stats {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 10px;
+    }
+    
+    .stat-item {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .stat-item:last-child {
+        border-bottom: none;
+    }
+    
+    .stat-icon {
+        width: 40px;
+        height: 40px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: 1rem;
+        color: var(--primary);
+        font-size: 1.2rem;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    .stat-number {
+        font-weight: 700;
+        font-size: 1.2rem;
+        color: var(--primary);
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        color: #666;
+    }
+    
+    /* Main Content */
+    .profile-section {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        margin-bottom: 1.5rem;
+        display: none;
+    }
+    
+    .profile-section.active {
+        display: block;
+        animation: fadeIn 0.5s ease;
+    }
+    
+    .section-title {
+        color: var(--primary);
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+    }
+    
+    /* Forms */
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: var(--dark);
+    }
+    
+    .form-text {
+        font-size: 0.85rem;
+        color: #666;
+        margin-top: 0.25rem;
+    }
+    
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #dee2e6;
+    }
+    
+    /* Info Cards */
+    .info-card {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        height: 100%;
+    }
+    
+    .info-icon {
+        width: 50px;
+        height: 50px;
+        background: var(--primary);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-left: 1rem;
+    }
+    
+    .info-content h6 {
+        color: var(--primary);
+        margin-bottom: 0.25rem;
+        font-weight: 600;
+    }
+    
+    .info-content p {
+        margin: 0;
+        color: #666;
+    }
+    
+    /* Setting Cards */
+    .setting-card {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+    }
+    
+    .setting-header h6 {
+        color: var(--primary);
+        font-weight: 600;
+    }
+    
+    /* Session Item */
+    .session-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        background: white;
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+        border: 1px solid #dee2e6;
+    }
+    
+    .session-info {
+        display: flex;
+        align-items: center;
+    }
+    
+    .session-icon {
+        font-size: 2rem;
+        color: var(--primary);
+        margin-left: 1rem;
+    }
+    
+    /* Preference Cards */
+    .preference-card {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 10px;
+        height: 100%;
+    }
+    
+    .preference-card h6 {
+        color: var(--primary);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+    }
+    
+    /* Avatar Upload Modal */
+    .upload-area {
+        border: 2px dashed #dee2e6;
+        border-radius: 10px;
+        padding: 3rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .upload-area:hover {
+        border-color: var(--primary);
+        background: #f8f9fa;
+    }
+    
+    .upload-area.dragover {
+        border-color: var(--primary);
+        background: rgba(44, 62, 80, 0.05);
+    }
+    
+    .upload-icon {
+        font-size: 3rem;
+        color: var(--primary);
+        margin-bottom: 1rem;
+    }
+    
+    .avatar-preview img {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 5px solid #f8f9fa;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+    
+    .crop-container {
+        position: relative;
+        background: #f8f9fa;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    
+    /* WhatsApp Styles */
+    .whatsapp-status {
+        border-left: 4px solid #25D366;
+    }
+    
+    .whatsapp-test {
+        border: 1px solid #25D366;
+    }
+    
+    /* Animations */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+    
+    .avatar-edit {
+        animation: pulse 2s infinite;
+    }
+    
+    /* Responsive */
+    @media (max-width: 992px) {
+        .profile-sidebar {
+            position: static;
+            margin-bottom: 2rem;
+        }
+        
+        .profile-nav .nav-link {
+            text-align: center;
+            justify-content: center;
+        }
+        
+        .user-info, .profile-stats {
+            text-align: center;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .profile-section, .profile-sidebar {
+            padding: 1.5rem;
+        }
+        
+        .info-card {
+            flex-direction: column;
+            text-align: center;
+            gap: 1rem;
+        }
+        
+        .info-icon {
+            margin: 0 0 1rem 0;
+        }
+        
+        .session-item {
+            flex-direction: column;
+            text-align: center;
+            gap: 1rem;
+        }
+        
+        .session-icon {
+            margin: 0 0 1rem 0;
+        }
+        
+        .form-actions {
+            flex-direction: column;
+        }
+        
+        .form-actions .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Profile navigation
+        const navLinks = document.querySelectorAll('.profile-nav .nav-link');
+        const sections = document.querySelectorAll('.profile-section');
+        
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                if (this.getAttribute('href').startsWith('#')) {
+                    e.preventDefault();
+                    
+                    // Remove active class from all
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    sections.forEach(s => s.classList.remove('active'));
+                    
+                    // Add active class to clicked
+                    this.classList.add('active');
+                    
+                    // Show corresponding section
+                    const targetId = this.getAttribute('href').substring(1);
+                    const targetSection = document.getElementById(targetId);
+                    if (targetSection) {
+                        targetSection.classList.add('active');
+                    }
+                    
+                    // Smooth scroll on mobile
+                    if (window.innerWidth < 992) {
+                        targetSection.scrollIntoView({ behavior: 'smooth' });
+                    }
+                }
+            });
+        });
+        
+        // Update contact info display
+        function updateContactDisplay() {
+            document.getElementById('display-phone').textContent = 
+                document.getElementById('phone_number').value || 'غير محدد';
+            
+            document.getElementById('display-whatsapp').textContent = 
+                document.getElementById('whatsapp_number').value || 'غير محدد';
+            
+            const citySelect = document.getElementById('city');
+            const selectedCity = citySelect.options[citySelect.selectedIndex];
+            document.getElementById('display-city').textContent = 
+                selectedCity.text || 'غير محدد';
+        }
+        
+        // Update display on form changes
+        document.getElementById('phone_number').addEventListener('input', updateContactDisplay);
+        document.getElementById('whatsapp_number').addEventListener('input', updateContactDisplay);
+        document.getElementById('city').addEventListener('change', updateContactDisplay);
+        
+        // Initialize display
+        updateContactDisplay();
+        
+        // Phone number formatting
+        const phoneInputs = document.querySelectorAll('input[type="tel"]');
+        phoneInputs.forEach(input => {
+            input.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                if (value.length > 10) value = value.substring(0, 10);
+                e.target.value = value;
+            });
+        });
+        
+        // WhatsApp test function
+        window.testWhatsApp = function() {
+            const message = document.getElementById('testWhatsAppMessage').value.trim();
+            const whatsappNumber = '{{ user.userprofile.whatsapp_number|default:"" }}'.replace(/\s+/g, '').replace('+', '');
+            
+            if (!whatsappNumber) {
+                showToast('يرجى إدخال رقم واتساب أولاً', 'error');
+                return;
+            }
+            
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappLink = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+            
+            window.open(whatsappLink, '_blank');
+            showToast('تم فتح واتساب مع رسالة تجريبية', 'success');
+        };
+        
+        // Form submissions with AJAX
+        const forms = {
+            personalInfoForm: document.getElementById('personalInfoForm'),
+            contactInfoForm: document.getElementById('contactInfoForm'),
+            preferencesForm: document.getElementById('preferencesForm'),
+            avatarForm: document.getElementById('avatarForm')
+        };
+        
+        Object.entries(forms).forEach(([formId, form]) => {
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const formData = new FormData(this);
+                    const submitBtn = this.querySelector('button[type="submit"]');
+                    const originalText = submitBtn ? submitBtn.innerHTML : '';
+                    
+                    // Show loading
+                    if (submitBtn) {
+                        submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>جاري الحفظ...';
+                        submitBtn.disabled = true;
+                    }
+                    
+                    fetch('{% url "accounts:profile" %}', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            showToast(data.message || 'تم حفظ التغييرات بنجاح', 'success');
+                            
+                            // Update displayed data if needed
+                            if (formId === 'contactInfoForm') {
+                                updateContactDisplay();
+                            }
+                            
+                            // Update avatar if changed
+                            if (formId === 'avatarForm' && data.image_url) {
+                                const profileImg = document.getElementById('profileImage');
+                                const avatarPlaceholder = document.getElementById('avatarPlaceholder');
+                                
+                                if (profileImg) {
+                                    profileImg.src = data.image_url + '?t=' + new Date().getTime();
+                                } else if (avatarPlaceholder) {
+                                    avatarPlaceholder.outerHTML = `
+                                        <img src="${data.image_url}?t=${new Date().getTime()}" 
+                                             alt="{{ user.username }}" 
+                                             class="img-fluid rounded-circle"
+                                             id="profileImage">
+                                    `;
+                                }
+                                
+                                // Close modal
+                                const avatarModal = bootstrap.Modal.getInstance(document.getElementById('avatarModal'));
+                                if (avatarModal) {
+                                    avatarModal.hide();
+                                }
+                            }
+                        } else {
+                            showToast(data.error || 'حدث خطأ أثناء الحفظ', 'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showToast('حدث خطأ أثناء حفظ التغييرات', 'error');
+                    })
+                    .finally(() => {
+                        if (submitBtn) {
+                            submitBtn.innerHTML = originalText;
+                            submitBtn.disabled = false;
+                        }
+                    });
+                });
+            }
+        });
+        
+        // Avatar upload functionality
+        const avatarModal = document.getElementById('avatarModal');
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('profile_picture');
+        const avatarPreview = document.getElementById('avatarPreview');
+        const cropArea = document.getElementById('cropArea');
+        const saveAvatarBtn = document.getElementById('saveAvatarBtn');
+        const cropImage = document.getElementById('cropImage');
+        
+        let currentImage = null;
+        let rotation = 0;
+        
+        // Click to select file
+        if (uploadArea && fileInput) {
+            uploadArea.addEventListener('click', () => fileInput.click());
+            
+            // Drag and drop
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                
+                if (e.dataTransfer.files.length) {
+                    fileInput.files = e.dataTransfer.files;
+                    handleImageSelection(e.dataTransfer.files[0]);
+                }
+            });
+            
+            // File selection
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length) {
+                    handleImageSelection(e.target.files[0]);
+                }
+            });
+        }
+        
+        function handleImageSelection(file) {
+            // Check file type
+            if (!file.type.match('image.*')) {
+                showToast('الرجاء اختيار صورة فقط', 'error');
+                return;
+            }
+            }
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                currentImage = e.target.result;
+                
+                // Show preview
+                avatarPreview.innerHTML = `
+                    <img src="${currentImage}" alt="Preview" class="img-fluid">
+                    <p class="mt-2 text-muted">معاينة الصورة</p>
+                `;
+                
+                // Show crop area
+                cropArea.style.display = 'block';
+                cropImage.src = currentImage;
+                
+                // Enable save button
+                if (saveAvatarBtn) {
+                    saveAvatarBtn.disabled = false;
+                }
+                
+                // Scroll to crop area
+                cropArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        // Image rotation
+        window.rotateImage = function(degrees) {
+            rotation += degrees;
+            if (cropImage) {
+                cropImage.style.transform = `rotate(${rotation}deg)`;
+            }
+        };
+        
+        // Reset crop
+        window.resetCrop = function() {
+            rotation = 0;
+            if (cropImage) {
+                cropImage.style.transform = 'rotate(0deg)';
+                cropImage.style.width = 'auto';
+                cropImage.style.height = 'auto';
+            }
+        };
+        
+        // Save avatar
+        window.saveAvatar = function() {
+            if (!currentImage) return;
+            
+            // Create canvas for cropping (simple square crop)
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            
+            img.onload = function() {
+                // Set canvas size (square 300x300)
+                canvas.width = 300;
+                canvas.height = 300;
+                
+                // Calculate crop area (center square)
+                const size = Math.min(img.width, img.height);
+                const sx = (img.width - size) / 2;
+                const sy = (img.height - size) / 2;
+                
+                // Save rotation
+                ctx.save();
+                ctx.translate(canvas.width / 2, canvas.height / 2);
+                ctx.rotate(rotation * Math.PI / 180);
+                ctx.translate(-canvas.width / 2, -canvas.height / 2);
+                
+                // Draw cropped and rotated image
+                ctx.drawImage(img, sx, sy, size, size, 0, 0, canvas.width, canvas.height);
+                ctx.restore();
+                
+                // Convert to blob and submit
+                canvas.toBlob(function(blob) {
+                    const formData = new FormData(document.getElementById('avatarForm'));
+                    formData.set('profile_picture', blob, 'avatar.jpg');
+                    
+                    // Show loading
+                    if (saveAvatarBtn) {
+                        saveAvatarBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>جاري الحفظ...';
+                        saveAvatarBtn.disabled = true;
+                    }
+                    
+                    // Send AJAX request
+                    fetch('{% url "accounts:profile" %}', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            showToast('تم تحديث الصورة الشخصية بنجاح', 'success');
+                        } else {
+                            showToast(data.error || 'حدث خطأ أثناء حفظ الصورة', 'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showToast('حدث خطأ أثناء حفظ الصورة', 'error');
+                    })
+                    .finally(() => {
+                        if (saveAvatarBtn) {
+                            saveAvatarBtn.innerHTML = '<i class="bi bi-save me-2"></i>حفظ الصورة';
+                            saveAvatarBtn.disabled = false;
+                        }
+                    });
+                }, 'image/jpeg', 0.9);
+            };
+            
+            img.src = currentImage;
+        };
+        
+        // Logout other devices
+        window.logoutOtherDevices = function() {
+            if (confirm('هل أنت متأكد من تسجيل الخروج من جميع الأجهزة الأخرى؟')) {
+                fetch('{% url "accounts:logout_other_devices" %}', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('تم تسجيل الخروج من جميع الأجهزة الأخرى', 'success');
+                    } else {
+                        showToast('حدث خطأ أثناء تسجيل الخروج', 'error');
+                    }
+                });
+            }
+        };
+        
+        // Toast notification
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast-notification toast-${type}`;
+            toast.innerHTML = `
+                <div class="toast-content">
+                    <i class="bi ${type === 'success' ? 'bi-check-circle' : type === 'error' ? 'bi-x-circle' : 'bi-info-circle'} me-2"></i>
+                    <span>${message}</span>
+                </div>
+                <button type="button" class="btn-close btn-close-white" onclick="this.parentElement.remove()"></button>
+            `;
+            
+            // Add styles
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                left: 20px;
+                background: ${type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : '#007bff'};
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                z-index: 9999;
+                animation: slideIn 0.3s ease;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                min-width: 300px;
+                max-width: 500px;
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+        }
+        
+        // Add animations to CSS
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(-100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(-100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    });
+</script>
+{% endblock %}

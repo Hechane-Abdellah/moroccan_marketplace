@@ -1,0 +1,367 @@
+{% extends 'base.html' %}
+
+{% block title %}شروط الاستخدام - السوق المغربي{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-3 d-none d-lg-block">
+            <!-- Table of Contents -->
+            <div class="terms-sidebar sticky-top" style="top: 100px;">
+                <h6 class="mb-3">جدول المحتويات</h6>
+                <nav class="nav flex-column">
+                    <a class="nav-link" href="#section1">1. المقدمة</a>
+                    <a class="nav-link" href="#section2">2. تعريفات</a>
+                    <a class="nav-link" href="#section3">3. إنشاء الحساب</a>
+                    <a class="nav-link" href="#section4">4. إضافة المنتجات</a>
+                    <a class="nav-link" href="#section5">5. سلوك المستخدم</a>
+                    <a class="nav-link" href="#section6">6. الملكية الفكرية</a>
+                    <a class="nav-link" href="#section7">7. المسؤولية</a>
+                    <a class="nav-link" href="#section8">8. إنهاء الخدمة</a>
+                    <a class="nav-link" href="#section9">9. التعديلات</a>
+                    <a class="nav-link" href="#section10">10. القانون الحاكم</a>
+                </nav>
+            </div>
+        </div>
+        
+        <div class="col-lg-9">
+            <!-- Header -->
+            <div class="text-center mb-5">
+                <h1 class="display-5 fw-bold mb-3">شروط الاستخدام</h1>
+                <p class="text-muted">آخر تحديث: {% now "d/m/Y" %}</p>
+            </div>
+            
+            <!-- Content -->
+            <div class="terms-content">
+                <!-- Section 1 -->
+                <section id="section1" class="mb-5">
+                    <h2 class="mb-3">1. المقدمة</h2>
+                    <p class="mb-3">
+                        مرحباً بكم في منصة السوق المغربي. يرجى قراءة شروط الاستخدام هذه بعناية قبل استخدام الموقع.
+                    </p>
+                    <p>
+                        باستخدامك لمنصة السوق المغربي، فإنك توافق على الالتزام بهذه الشروط والأحكام. إذا لم توافق على أي جزء من هذه الشروط، فيرجى عدم استخدام الموقع.
+                    </p>
+                </section>
+                
+                <!-- Section 2 -->
+                <section id="section2" class="mb-5">
+                    <h2 class="mb-3">2. تعريفات</h2>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><strong>"المنصة":</strong> موقع السوق المغربي الإلكتروني وتطبيقاته.</li>
+                        <li class="mb-2"><strong>"المستخدم":</strong> أي شخص يستخدم المنصة.</li>
+                        <li class="mb-2"><strong>"البائع":</strong> المستخدم الذي يقوم بإضافة منتجات للبيع.</li>
+                        <li class="mb-2"><strong>"المشتري":</strong> المستخدم الذي يقوم بشراء المنتجات.</li>
+                        <li class="mb-2"><strong>"المنتج":</strong> أي سلعة أو خدمة معروضة للبيع على المنصة.</li>
+                        <li><strong>"الحساب":</strong> الحساب الشخصي للمستخدم على المنصة.</li>
+                    </ul>
+                </section>
+                
+                <!-- Section 3 -->
+                <section id="section3" class="mb-5">
+                    <h2 class="mb-3">3. إنشاء الحساب</h2>
+                    <h5 class="mb-2">3.1 متطلبات التسجيل</h5>
+                    <p class="mb-3">
+                        يجب أن تكون:
+                    </p>
+                    <ul>
+                        <li class="mb-2">بالغاً من العمر 18 سنة أو أكثر</li>
+                        <li class="mb-2">تمتلك رقم هاتف مغربي صالح</li>
+                        <li class="mb-2">توفر معلومات صحيحة ودقيقة</li>
+                        <li>أنت مسؤول عن الحفاظ على سرية حسابك</li>
+                    </ul>
+                    
+                    <h5 class="mb-2 mt-4">3.2 معلومات الحساب</h5>
+                    <p>
+                        يجب أن تكون جميع المعلومات المقدمة أثناء التسجيل صحيحة وكاملة. نحتفظ بالحق في تعليق أو إنهاء الحسابات التي تحتوي على معلومات غير صحيحة.
+                    </p>
+                </section>
+                
+                <!-- Section 4 -->
+                <section id="section4" class="mb-5">
+                    <h2 class="mb-3">4. إضافة المنتجات</h2>
+                    <h5 class="mb-2">4.1 المنتجات المسموحة</h5>
+                    <ul>
+                        <li class="mb-2">المنتجات الجديدة والمستعملة</li>
+                        <li class="mb-2">الخدمات القانونية</li>
+                        <li class="mb-2">العقارات والسيارات</li>
+                        <li>الأثاث والإلكترونيات</li>
+                    </ul>
+                    
+                    <h5 class="mb-2 mt-4">4.2 المنتجات الممنوعة</h5>
+                    <p class="mb-2">يمنع إضافة:</p>
+                    <ul>
+                        <li class="mb-2">المنتجات المقلدة أو المزورة</li>
+                        <li class="mb-2">الأسلحة والمواد الخطرة</li>
+                        <li class="mb-2">المنتجات المخالفة للقانون المغربي</li>
+                        <li class="mb-2">المنتجات المسروقة</li>
+                        <li>المخدرات والمواد المحظورة</li>
+                    </ul>
+                    
+                    <h5 class="mb-2 mt-4">4.3 وصف المنتج</h5>
+                    <p>
+                        يجب أن يكون وصف المنتج دقيقاً وصادقاً. الصور يجب أن تكون للمنتج الفعلي المعروض للبيع.
+                    </p>
+                </section>
+                
+                <!-- Section 5 -->
+                <section id="section5" class="mb-5">
+                    <h2 class="mb-3">5. سلوك المستخدم</h2>
+                    <h5 class="mb-2">5.1 السلوك المقبول</h5>
+                    <ul>
+                        <li class="mb-2">الاحترام في التعامل مع الآخرين</li>
+                        <li class="mb-2">استخدام لغة مهذبة</li>
+                        <li class="mb-2">الرد على الرسائل في وقت مناسب</li>
+                        <li>الإعلان عن المنتجات بدقة وأمانة</li>
+                    </ul>
+                    
+                    <h5 class="mb-2 mt-4">5.2 السلوك الممنوع</h5>
+                    <p class="mb-2">يمنع:</p>
+                    <ul>
+                        <li class="mb-2">استخدام لغة غير لائقة أو مسيئة</li>
+                        <li class="mb-2">النشر المتكرر لنفس المنتج (سبام)</li>
+                        <li class="mb-2">الاحتيال أو الخداع</li>
+                        <li class="mb-2">انتحال شخصية الآخرين</li>
+                        <li>انتهاك خصوصية الآخرين</li>
+                    </ul>
+                </section>
+                
+                <!-- Section 6 -->
+                <section id="section6" class="mb-5">
+                    <h2 class="mb-3">6. الملكية الفكرية</h2>
+                    <p class="mb-3">
+                        جميع حقوق الملكية الفكرية للمنصة محفوظة لشركة السوق المغربي. لا يجوز نسخ أو توزيع أو تعديل أي جزء من المنصة دون إذن كتابي مسبق.
+                    </p>
+                    <p>
+                        المستخدم يحتفظ بحقوق الملكية الفكرية للمحتوى الذي ينشره، ولكن بمنح المنصة ترخيصاً غير حصري لعرض هذا المحتوى.
+                    </p>
+                </section>
+                
+                <!-- Section 7 -->
+                <section id="section7" class="mb-5">
+                    <h2 class="mb-3">7. المسؤولية</h2>
+                    <h5 class="mb-2">7.1 مسؤولية المستخدم</h5>
+                    <p class="mb-3">
+                        المستخدم هو المسؤول الوحيد عن:
+                    </p>
+                    <ul>
+                        <li class="mb-2">دقة معلومات المنتج</li>
+                        <li class="mb-2">جودة المنتجات المعروضة</li>
+                        <li class="mb-2">إتمام عمليات البيع والشراء</li>
+                        <li>الالتزام بالقوانين واللوائح المحلية</li>
+                    </ul>
+                    
+                    <h5 class="mb-2 mt-4">7.2 مسؤولية المنصة</h5>
+                    <p>
+                        المنصة لا تتحمل مسؤولية:
+                    </p>
+                    <ul>
+                        <li class="mb-2">جودة المنتجات المعروضة</li>
+                        <li class="mb-2">نزاعات البيع والشراء</li>
+                        <li>التزام المستخدمين بالشروط</li>
+                    </ul>
+                </section>
+                
+                <!-- Section 8 -->
+                <section id="section8" class="mb-5">
+                    <h2 class="mb-3">8. إنهاء الخدمة</h2>
+                    <p class="mb-3">
+                        يحق للمنصة تعليق أو إنهاء حساب أي مستخدم في حال:
+                    </p>
+                    <ul>
+                        <li class="mb-2">انتهاك شروط الاستخدام</li>
+                        <li class="mb-2">القيام بأنشطة احتيالية</li>
+                        <li class="mb-2">الإساءة للمستخدمين الآخرين</li>
+                        <li>انتهاك القوانين المحلية</li>
+                    </ul>
+                </section>
+                
+                <!-- Section 9 -->
+                <section id="section9" class="mb-5">
+                    <h2 class="mb-3">9. التعديلات</h2>
+                    <p>
+                        نحتفظ بالحق في تعديل هذه الشروط في أي وقت. سيتم إشعار المستخدمين بأي تغييرات جوهرية. الاستمرار في استخدام المنصة بعد التعديلات يعني الموافقة عليها.
+                    </p>
+                </section>
+                
+                <!-- Section 10 -->
+                <section id="section10" class="mb-5">
+                    <h2 class="mb-3">10. القانون الحاكم</h2>
+                    <p>
+                        تخضع هذه الشروط وتفسر وفقاً لقوانين المملكة المغربية. أي نزاعات تنشأ عن هذه الشروط ستخضع للاختصاص الحصري للمحاكم المغربية.
+                    </p>
+                </section>
+                
+                <!-- Contact -->
+                <div class="alert alert-info mt-5">
+                    <h5><i class="bi bi-info-circle me-2"></i>للاستفسارات</h5>
+                    <p class="mb-0">
+                        لأي استفسارات حول شروط الاستخدام، يرجى التواصل عبر:
+                        <a href="mailto:legal@moroccan-market.ma" class="fw-bold">legal@moroccan-market.ma</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .terms-sidebar {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 10px;
+        border-right: 3px solid var(--primary);
+    }
+    
+    .terms-sidebar h6 {
+        font-weight: 700;
+        color: var(--primary);
+    }
+    
+    .terms-sidebar .nav-link {
+        color: #666;
+        padding: 0.5rem 0;
+        border-right: 3px solid transparent;
+        transition: all 0.3s;
+    }
+    
+    .terms-sidebar .nav-link:hover,
+    .terms-sidebar .nav-link.active {
+        color: var(--primary);
+        border-right-color: var(--primary);
+        padding-right: 1rem;
+    }
+    
+    .terms-content section {
+        padding-bottom: 2rem;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .terms-content h2 {
+        color: var(--primary);
+        font-weight: 700;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--secondary);
+    }
+    
+    .terms-content h5 {
+        color: var(--dark);
+        font-weight: 600;
+        margin-top: 1.5rem;
+    }
+    
+    .terms-content ul {
+        padding-right: 1.5rem;
+    }
+    
+    .terms-content li {
+        position: relative;
+        padding-right: 1rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .terms-content li::before {
+        content: "•";
+        position: absolute;
+        right: 0;
+        color: var(--primary);
+        font-weight: bold;
+    }
+    
+    @media (max-width: 992px) {
+        .terms-sidebar {
+            display: none;
+        }
+    }
+    
+    /* Mobile Table of Contents */
+    .mobile-toc {
+        display: none;
+    }
+    
+    @media (max-width: 768px) {
+        .mobile-toc {
+            display: block;
+            margin-bottom: 2rem;
+        }
+        
+        .mobile-toc select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            background: white;
+            color: var(--primary);
+            font-weight: 600;
+        }
+    }
+</style>
+
+<!-- Mobile Table of Contents -->
+<div class="mobile-toc d-block d-lg-none">
+    <div class="container">
+        <select class="form-select" onchange="window.location.hash = this.value">
+            <option value="">انتقل إلى القسم...</option>
+            <option value="#section1">1. المقدمة</option>
+            <option value="#section2">2. تعريفات</option>
+            <option value="#section3">3. إنشاء الحساب</option>
+            <option value="#section4">4. إضافة المنتجات</option>
+            <option value="#section5">5. سلوك المستخدم</option>
+            <option value="#section6">6. الملكية الفكرية</option>
+            <option value="#section7">7. المسؤولية</option>
+            <option value="#section8">8. إنهاء الخدمة</option>
+            <option value="#section9">9. التعديلات</option>
+            <option value="#section10">10. القانون الحاكم</option>
+        </select>
+    </div>
+</div>
+
+<script>
+    // Highlight current section in sidebar
+    document.addEventListener('DOMContentLoaded', function() {
+        const sections = document.querySelectorAll('.terms-content section');
+        const navLinks = document.querySelectorAll('.terms-sidebar .nav-link');
+        
+        function highlightCurrentSection() {
+            let current = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                
+                if (scrollY >= (sectionTop - 100)) {
+                    current = section.getAttribute('id');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        }
+        
+        window.addEventListener('scroll', highlightCurrentSection);
+        highlightCurrentSection();
+        
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}
